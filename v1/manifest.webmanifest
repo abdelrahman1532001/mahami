@@ -1,0 +1,28 @@
+{
+  "name": "مهامي V1",
+  "short_name": "مهامي V1",
+  "description": "نسخة V1 من مهامي — محفوظة للرجوع لها. بياناتك في ملف على جهازك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2efe8",
+  "theme_color": "#2f6d5f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
