@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مهامي">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon.svg">
 <title>مهامي</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232f6d5f'/%3E%3Cpath d='M18 33.5l9 9 19-20' fill='none' stroke='%23f7f4ec' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -109,6 +108,24 @@
   .pk-in::-webkit-outer-spin-button,.pk-in::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
   .pk-in:focus{outline:none}
   .c-hint{margin-top:9px; font-size:11px; color:var(--muted)}
+  .c-person{margin-top:9px; font-size:13.5px; padding:11px 13px}
+  .pri-lab{font-size:11.5px; font-weight:700; color:var(--ink2); white-space:nowrap}
+
+  /* ---------- search ---------- */
+  .search{margin-top:13px; padding:11px 12px; display:flex; align-items:center; gap:8px}
+  .search svg{flex:0 0 auto; width:17px; height:17px; color:var(--muted)}
+  .search input{flex:1 1 auto; min-width:0; border:0; background:transparent; color:var(--ink);
+    font-size:14px; padding:4px 0; -webkit-appearance:none; appearance:none}
+  .search input::placeholder{color:var(--muted)}
+  .search input:focus{outline:none}
+  .search:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
+  .search-n{flex:0 0 auto; font-size:11px; font-weight:700; color:var(--accent);
+    background:var(--soft); border-radius:999px; padding:3px 9px; white-space:nowrap}
+  .search-x{flex:0 0 auto; width:28px; height:28px; border:0; border-radius:9px;
+    background:var(--soft); color:var(--ink2); font-size:15px; line-height:1; cursor:pointer;
+    display:grid; place-items:center}
+  .search-x:active{transform:scale(.95)}
+  #noResults .empty{margin-top:13px}
   .add{flex:0 0 auto; margin-inline-start:auto; font-size:14px; font-weight:700; padding:11px 22px;
     border-radius:13px; border:0; background:var(--accent); color:var(--accent-ink); cursor:pointer;
     box-shadow:0 6px 16px rgba(35,80,70,.20)}
@@ -151,6 +168,8 @@
   .fact{font-size:11px; line-height:1.5; color:var(--muted); white-space:nowrap}
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
+  .fact.who{color:var(--ink2); font-weight:700}
+  .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
   .pri{min-width:24px; text-align:center; font-size:11.5px; font-weight:700; border-radius:8px;
     padding:3px 7px; white-space:nowrap; color:var(--accent); background:var(--soft);
     font-variant-numeric:tabular-nums}
@@ -189,6 +208,7 @@
     -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px)}
   .back.on{opacity:1; pointer-events:auto}
   .sheet{position:fixed; left:0; right:0; bottom:0; z-index:9; max-width:520px; margin:0 auto;
+    max-height:calc(100dvh - 18px); overflow-y:auto; overscroll-behavior:contain;
     background:var(--bg2); color:var(--ink); border-radius:24px 24px 0 0;
     border-top:1px solid var(--brd);
     padding:14px 18px calc(18px + env(safe-area-inset-bottom));
@@ -227,7 +247,7 @@
   .set-row input{flex:1 1 auto; min-width:0; font-size:13.5px; padding:10px 11px; border-radius:11px;
     border:1px solid var(--brd); background:var(--bg); color:var(--ink)}
   .set-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
-  body.no-file .today, body.no-file .composer, body.no-file .obar,
+  body.no-file .today, body.no-file .composer, body.no-file .search, body.no-file .obar,
   body.no-file #dueSec, body.no-file #openSec, body.no-file #waitSec, body.no-file #doneSec,
   body.no-file #dueList, body.no-file #list, body.no-file #waitList, body.no-file #doneList,
   body.no-file .fab, body.no-file .foot{display:none !important}
@@ -283,6 +303,32 @@
   .btn.dng{background:transparent; color:#c8483f; border-color:rgba(200,72,63,.35)}
   .btn.wide{flex:1 0 100%}
   .btn:active{transform:scale(.985)}
+
+  /* ---------- last step / history ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 10px}
+  .chip{font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:999px;
+    border:1px solid var(--brd); background:var(--card); color:var(--ink2); cursor:pointer}
+  .chip.on{border-color:var(--accent); color:var(--accent); background:var(--soft)}
+  .chip:active{transform:scale(.97)}
+  .hist-h{font-size:11.5px; color:var(--muted); margin:2px 0 8px}
+  .hist-list{margin-bottom:10px}
+  .hist-row{display:flex; align-items:flex-start; gap:8px; padding:9px 11px; margin-bottom:7px;
+    border:1px solid var(--brd); border-radius:12px; background:var(--card)}
+  .hist-main{flex:1 1 auto; min-width:0}
+  .hist-txt{font-size:13px; font-weight:600; line-height:1.6; word-break:break-word}
+  .hist-when{font-size:11px; color:var(--muted); margin-top:2px}
+  .hist-del{flex:0 0 auto; width:27px; height:27px; border:0; border-radius:8px;
+    background:transparent; color:var(--muted); font-size:15px; line-height:1; cursor:pointer}
+  .hist-del:active{background:var(--soft)}
+  .hist-empty{font-size:12px; color:var(--muted); line-height:1.7; margin-bottom:10px}
+  .hist-add{display:flex; gap:7px; margin-bottom:4px}
+  .hist-add input{flex:1 1 auto; min-width:0; font-size:13.5px; padding:11px 12px;
+    border-radius:12px; border:1px solid var(--brd); background:var(--bg); color:var(--ink)}
+  .hist-add input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
+  .hist-add button{flex:0 0 auto; font-size:12.5px; font-weight:700; padding:10px 14px;
+    border-radius:12px; border:1px solid var(--accent); background:var(--soft);
+    color:var(--accent); cursor:pointer}
+  .hist-add button:active{transform:scale(.97)}
 
   /* ---------- confirm modal ---------- */
   .modal{position:fixed; inset:0; z-index:14; display:grid; place-items:center; padding:24px;
@@ -359,6 +405,7 @@
   </section>
 
   <datalist id="stList"></datalist>
+  <datalist id="personList"></datalist>
   <section class="card obar" id="oBar" hidden>
     <div class="obar-t" id="oBarTxt"></div>
     <button type="button" class="obar-b" id="oBarBtn" hidden></button>
@@ -368,16 +415,28 @@
     <label class="c-lab" for="newTask">تاسك جديد</label>
     <input id="newTask" class="c-in" type="text" maxlength="140" autocomplete="off"
            enterkeyhint="done" placeholder="اكتب التاسك هنا…">
+    <input id="newPerson" class="c-in c-person" type="text" maxlength="60" autocomplete="off"
+           list="personList" enterkeyhint="done" placeholder="مستني مين؟ (اختياري)">
     <div class="c-row">
       <div class="pk">
-        <button type="button" class="stp" id="priMinus" aria-label="رقم أقل">−</button>
+        <button type="button" class="stp" id="priMinus" aria-label="أهم أكتر">−</button>
         <input class="pk-in" id="newPri" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="أولوية التاسك">
-        <button type="button" class="stp" id="priPlus" aria-label="رقم أكبر">+</button>
+        <button type="button" class="stp" id="priPlus" aria-label="أقل أهمية">+</button>
       </div>
+      <span class="pri-lab" id="newPriLabel">مهمة جدًا</span>
       <button type="button" class="add" id="addBtn">ضيف</button>
     </div>
-    <div class="c-hint">الأولوية رقم: الأصغر أهم.</div>
+    <div class="c-hint">الأولوية: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة. الأصغر أهم.</div>
   </section>
+
+  <section class="card search" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+    <input id="search" type="search" autocomplete="off" enterkeyhint="search"
+           placeholder="دوّر باسم التاسك أو الشخص أو آخر خطوة…" aria-label="بحث في التاسكات">
+    <span class="search-n" id="searchCount" hidden></span>
+    <button type="button" class="search-x" id="searchClear" aria-label="امسح البحث" hidden>×</button>
+  </section>
+  <div id="noResults"></div>
 
   <div class="sec urgent" id="dueSec" hidden>
     <h2>متابعة مستحقة</h2>
@@ -424,15 +483,23 @@
   <div class="grip"></div>
   <div class="sh-h" id="shTitle">تعديل التاسك</div>
   <label class="fld"><span>التاسك</span><input type="text" id="edText" maxlength="140" autocomplete="off"></label>
+  <label class="fld"><span>مستني مين؟</span><input type="text" id="edPerson" maxlength="60" autocomplete="off" list="personList" placeholder="اسم الشخص (اختياري)"></label>
   <div class="fld">
     <span>الأولوية (الأصغر أهم)</span>
     <div class="pk">
-      <button type="button" class="stp" id="edPriMinus" aria-label="رقم أقل">−</button>
+      <button type="button" class="stp" id="edPriMinus" aria-label="أهم أكتر">−</button>
       <input class="pk-in" id="edPri" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="أولوية التاسك">
-      <button type="button" class="stp" id="edPriPlus" aria-label="رقم أكبر">+</button>
+      <button type="button" class="stp" id="edPriPlus" aria-label="أقل أهمية">+</button>
     </div>
+    <span class="pri-lab" id="edPriLabel" style="margin-inline-start:8px">مهمة جدًا</span>
   </div>
   <label class="fld" id="edDueWrap" hidden><span>تاريخ المتابعة</span><input type="date" id="edDue"></label>
+  <div class="hist-h">سجل المتابعة</div>
+  <div class="hist-list" id="edHist"></div>
+  <div class="hist-add">
+    <input type="text" id="edStep" maxlength="140" autocomplete="off" placeholder="خطوة جديدة… مثلاً: بعت تذكير" aria-label="خطوة جديدة في السجل">
+    <button type="button" id="edStepAdd">سجّل</button>
+  </div>
   <div class="acts-btns">
     <button type="button" class="btn pri" id="edSave">حفظ</button>
     <button type="button" class="btn dng" id="edDel">امسح</button>
@@ -446,6 +513,11 @@
   <div class="sh-h" id="askTitle">خلصت التاسك ده؟</div>
   <div class="ask-t" id="askTask"></div>
   <div class="ask-q" id="askQ">محتاج تتابعه بعد كده؟</div>
+  <div class="hist-h">آخر خطوة حصلت؟ (اختياري)</div>
+  <div class="chips" id="askChips"></div>
+  <label class="fld"><span>أو اكتبها بنفسك</span>
+    <input type="text" id="askStep" maxlength="140" autocomplete="off" placeholder="مثلاً: بعت الميل">
+  </label>
   <div class="ask-row">
     <div class="pk">
       <button type="button" class="stp" id="askMinus" aria-label="أيام أقل">−</button>
@@ -528,10 +600,16 @@
 
   var tasks = [];
   var DEFAULT_STATUSES = ["شغال عليه","مستني رد","متوقف"];
+  var ST_WORKING = "شغال عليه";
+  var ST_WAITING = "مستني رد";
+  var STEP_CHIPS = ["بعت الميل","بعت تذكير","رد عليّا","لسه مستني"];
   var statuses = DEFAULT_STATUSES.slice();
   var pick = 1;
+  var query = "";
   var editId = null;
+  var editHist = [];
   var askId = null;
+  var askPrevStatus = null;
   var stId = null;
   var confirmFn = null;
   var undo = null;
@@ -545,6 +623,92 @@
     if(!isFinite(n) || n < 1) n = 1;
     if(n > 99) n = 99;
     return n;
+  }
+  function priLabel(p){
+    p = clampP(p);
+    if(p === 1) return "مهمة جدًا";
+    if(p === 2) return "مهمة";
+    if(p === 3) return "عادية";
+    if(p === 4) return "منخفضة";
+    return "منخفضة جدًا";
+  }
+  function cleanText(v, max){
+    var s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    return max ? s.slice(0, max) : s;
+  }
+  function normSearch(v){
+    return String(v == null ? "" : v).toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+      .replace(/[إأآ]/g, "ا")
+      .replace(/ة/g, "ه")
+      .replace(/ى/g, "ي")
+      .replace(/ؤ/g, "و")
+      .replace(/ئ/g, "ي")
+      .replace(/[\u0660-\u0669]/g, function(c){ return String(c.charCodeAt(0) - 0x660); })
+      .replace(/\s+/g, " ").trim();
+  }
+  function normHist(list){
+    if(!Array.isArray(list)) return [];
+    var out = [];
+    for(var i=0;i<list.length;i++){
+      var h = list[i];
+      if(!h || typeof h.text !== "string" || !h.text.trim()) continue;
+      var at = Number(h.at);
+      if(!isFinite(at) || at <= 0) at = Date.parse(h.at) || Date.now();
+      out.push({ id: String(h.id || uid()), text: cleanText(h.text, 140), at: at });
+    }
+    out.sort(function(a,b){ return a.at - b.at; });
+    return out.slice(-100);
+  }
+  function lastStep(t){
+    return (t && t.hist && t.hist.length) ? t.hist[t.hist.length - 1] : null;
+  }
+  function addHistory(t, text){
+    var v = cleanText(text, 140);
+    if(!t || !v) return false;
+    if(!Array.isArray(t.hist)) t.hist = [];
+    t.hist.push({ id: uid(), text: v, at: Date.now() });
+    if(t.hist.length > 100) t.hist = t.hist.slice(-100);
+    return true;
+  }
+  function relTimeLabel(ts){
+    var diff = isoToNum(todayISO()) - isoToNum(iso(new Date(ts)));
+    if(diff <= 0) return "النهاردة";
+    if(diff === 1) return "امبارح";
+    if(diff < 14) return "من " + daysWord(diff);
+    return dateLabel(iso(new Date(ts)));
+  }
+  function matchesQuery(t){
+    var q = normSearch(query);
+    if(!q) return true;
+    var parts = [t.t, t.person || "", t.s || "", priLabel(t.p)];
+    if(t.st === "wait") parts.push(ST_WAITING, "متابعة");
+    else if(t.st === "done") parts.push("خلصت", "خلص خالص");
+    else parts.push(ST_WORKING);
+    var hist = t.hist || [];
+    for(var i=0;i<hist.length;i++) parts.push(hist[i].text);
+    var hay = normSearch(parts.join(" "));
+    var tokens = q.split(" ");
+    for(var k=0;k<tokens.length;k++){
+      if(tokens[k] && hay.indexOf(tokens[k]) === -1) return false;
+    }
+    return true;
+  }
+  function paintPeople(){
+    var dl = $("personList");
+    if(!dl) return;
+    var seen = {}, names = [];
+    for(var i=0;i<tasks.length;i++){
+      var name = cleanText(tasks[i].person, 60);
+      if(name && !seen[name]){ seen[name] = 1; names.push(name); }
+    }
+    names.sort();
+    dl.textContent = "";
+    for(var k=0;k<names.length;k++){
+      var o = document.createElement("option");
+      o.value = names[k];
+      dl.appendChild(o);
+    }
   }
 
   /* ---------- dates ---------- */
@@ -606,6 +770,10 @@
     }
     var due = t.due || t.fu || null;
     if(st === "wait" && !due) st = "open";
+    var s = typeof t.s === "string" ? cleanText(t.s, 24) : "";
+    if(st === "wait" && (!s || s === ST_WORKING)) s = ST_WAITING;
+    else if(st === "done" && s === ST_WAITING) s = "";
+    else if(st === "open" && s === ST_WAITING) s = ST_WORKING;
     return {
       id: String(t.id || uid()),
       t: t.t,
@@ -614,7 +782,9 @@
       st: st,
       due: st === "wait" ? String(due) : null,
       da: t.da ? Number(t.da) : null,
-      s: typeof t.s === "string" ? t.s : ""
+      s: s,
+      person: cleanText(t.person, 60),
+      hist: normHist(t.hist)
     };
   }
   function save(){
@@ -635,7 +805,7 @@
   }
   function hasFile(){ return FS.state === "linked" || FS.state === "error"; }
   function filePayload(){
-    return { app:"mahami", v:5, savedAt:lastSaved || Date.now(), tasks:tasks, statuses:statuses };
+    return { app:"mahami", v:6, savedAt:lastSaved || Date.now(), tasks:tasks, statuses:statuses };
   }
   function stamp(ms){
     var d = new Date(ms || Date.now()), h = d.getHours(), m = d.getMinutes();
@@ -887,7 +1057,6 @@
         try{ o = JSON.parse(txt); }catch(e){ throw new Error("badjson"); }
         if(!o || !Array.isArray(o.tasks)) throw new Error("badjson");
         if(o.app && o.app !== "mahami") throw new Error("badfile");
-        if(!o.tasks.length) throw new Error("empty");
         return { h:h, o:o };
       });
     }).then(function(r){
@@ -912,9 +1081,7 @@
     }).catch(function(e){
       if(e && e.name === "AbortError") return;
       var m = e && e.message;
-      showToast(m === "empty" ? "الملف فاضي، ابدأ ملف جديد بدل ما تفتحه"
-        : m === "badfile" ? "ده مش ملف مهامي"
-        : "مقدرتش أقرا الملف");
+      showToast(m === "badfile" ? "ده مش ملف مهامي" : "مقدرتش أقرا الملف");
     });
   }
   function doNew(){
@@ -923,7 +1090,7 @@
       suggestedName: "tasks.json",
       types: [{ description:"JSON", accept:{ "application/json":[".json"] } }]
     }).then(function(h){
-      var payload = { app:"mahami", v:5, savedAt: Date.now(), tasks:[], statuses:DEFAULT_STATUSES.slice() };
+      var payload = { app:"mahami", v:6, savedAt: Date.now(), tasks:[], statuses:DEFAULT_STATUSES.slice() };
       return h.createWritable().then(function(w){
         return Promise.resolve(w.write(JSON.stringify(payload, null, 1)))
           .then(function(){ return w.close(); });
@@ -1011,10 +1178,28 @@
   /* ---------- status ---------- */
   function setStatus(id, name){
     var t = find(id);
-    if(!t) return;
-    t.s = name || "";
+    if(!t) return false;
+    name = cleanText(name, 24);
+    if(name === ST_WAITING && t.st !== "wait"){
+      /* «مستني رد» معناها متابعة بتاريخ، فاسأل بعد كام يوم بدل حالتين متناقضتين.
+         لو لغى السؤال، الحالة ترجع زي ما كانت. */
+      askPrevStatus = t.s;
+      t.s = ST_WAITING;
+      save();
+      render();
+      closeStatus();
+      openAsk(id, true);
+      return true;
+    }
+    if(name === ST_WORKING && t.st !== "open"){
+      t.st = "open";
+      t.due = null;
+      t.da = null;
+    }
+    t.s = name;
     save();
     render();
+    return false;
   }
   function openStatus(id){
     var t = find(id);
@@ -1047,7 +1232,7 @@
         b.type = "button";
         b.className = "stopt" + (name === cur ? " on" : "");
         b.textContent = name;
-        b.addEventListener("click", function(){ setStatus(stId, name); paintStatusOpts(); });
+        b.addEventListener("click", function(){ if(!setStatus(stId, name)) paintStatusOpts(); });
         box.appendChild(b);
       })(opts[i]);
     }
@@ -1055,7 +1240,7 @@
     none.type = "button";
     none.className = "stopt" + (cur ? "" : " on");
     none.textContent = "بدون حالة";
-    none.addEventListener("click", function(){ setStatus(stId, ""); paintStatusOpts(); });
+    none.addEventListener("click", function(){ if(!setStatus(stId, "")) paintStatusOpts(); });
     box.appendChild(none);
   }
 
@@ -1158,7 +1343,7 @@
   }
   function closeTop(){
     if($("confirm").classList.contains("on")) return closeConfirm();
-    if(askId) return closeAsk();
+    if(askId) return closeAsk(true);
     if(stId) return closeStatus();
     if($("setSheet").classList.contains("on")) return closeSettings();
     if(editId) return closeSheet();
@@ -1206,9 +1391,16 @@
 
     var meta = document.createElement("span");
     meta.className = "meta";
-    var pr = cellEl("pri" + (t.p === 1 ? " one" : ""), 1, t.p, String(t.p), t.id);
+    var pr = cellEl("pri" + (t.p === 1 ? " one" : ""), 1, t.p, t.p + " · " + priLabel(t.p), t.id);
+    pr.setAttribute("aria-label", "الأولوية " + t.p + "، " + priLabel(t.p));
     pr.addEventListener("click", function(){ pr.focus(); openSheet(t.id); });
     meta.appendChild(pr);
+    if(t.person){
+      var fw = document.createElement("span");
+      fw.className = "fact who";
+      fw.textContent = (t.st === "wait" ? "مستني: " : "مع: ") + t.person;
+      meta.appendChild(fw);
+    }
     if(t.st === "wait"){
       var f1 = document.createElement("span");
       f1.className = "fact " + (isDue ? "due" : "fu");
@@ -1219,6 +1411,13 @@
     f2.className = "fact";
     f2.textContent = createdLabel(t.c);
     meta.appendChild(f2);
+    var step = lastStep(t);
+    if(step){
+      var fl = document.createElement("span");
+      fl.className = "fact last";
+      fl.textContent = "آخر خطوة: " + step.text + " · " + relTimeLabel(step.at);
+      meta.appendChild(fl);
+    }
 
     body.appendChild(tt);
     body.appendChild(meta);
@@ -1244,8 +1443,14 @@
     var tt = cellEl("t ph", 0, "", "اسم التاسك…", null);
     var meta = document.createElement("span");
     meta.className = "meta";
-    var pr = cellEl("pri" + (draft.p === 1 ? " one" : ""), 1, draft.p, String(draft.p), null);
+    var pr = cellEl("pri" + (draft.p === 1 ? " one" : ""), 1, draft.p, draft.p + " · " + priLabel(draft.p), null);
     meta.appendChild(pr);
+    if(draft.person){
+      var fw = document.createElement("span");
+      fw.className = "fact who";
+      fw.textContent = "مع: " + draft.person;
+      meta.appendChild(fw);
+    }
     var hint = document.createElement("span");
     hint.className = "fact";
     hint.textContent = "سطر جديد · اكتب الاسم واضغط Enter";
@@ -1267,11 +1472,14 @@
       : '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M22 33l7 7 14-15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var h = document.createElement("div");
     h.className = "h";
-    h.textContent = kind === "first" ? "مفيش تاسكات لسه" : "مفيش تاسكات مفتوحة";
+    h.textContent = kind === "first" ? "مفيش تاسكات لسه"
+      : kind === "search" ? "مفيش نتائج للبحث ده"
+      : "مفيش تاسكات مفتوحة";
     var s = document.createElement("div");
     s.className = "s";
     s.textContent = kind === "first"
       ? "اكتب أول تاسك فوق، واختار الأولوية. القايمة هتترتب لوحدها."
+      : kind === "search" ? "جرّب كلمة تانية، أو امسح البحث عشان تشوف كل التاسكات."
       : "لو عندك تاسك جديد، اكتبه فوق.";
     box.innerHTML = svg;
     box.appendChild(h);
@@ -1281,8 +1489,13 @@
 
   function render(){
     var due = [], open = [], wait = [], done = [], i, t;
+    var total = tasks.length, dcAll = 0, dueAll = 0, matched = 0;
     for(i=0;i<tasks.length;i++){
       t = tasks[i];
+      if(t.st === "done") dcAll++;
+      else if(t.st === "wait" && daysUntil(t.due) <= 0) dueAll++;
+      if(!matchesQuery(t)) continue;
+      matched++;
       if(t.st === "done") done.push(t);
       else if(t.st === "wait"){ if(daysUntil(t.due) <= 0) due.push(t); else wait.push(t); }
       else open.push(t);
@@ -1292,12 +1505,20 @@
     wait.sort(function(a,b){ return (daysUntil(a.due) - daysUntil(b.due)) || (a.p - b.p); });
     done.sort(function(a,b){ return (b.da || 0) - (a.da || 0); });
 
-    var total = tasks.length, dc = done.length;
+    /* عدّاد اليوم دايمًا على كل التاسكات، مش على نتائج البحث بس */
     $("bar").hidden = !total;
-    $("barFill").style.width = total ? Math.round(dc / total * 100) + "%" : "0%";
+    $("barFill").style.width = total ? Math.round(dcAll / total * 100) + "%" : "0%";
     $("cnt").innerHTML = total
-      ? "خلصت <b>" + dc + "</b> من <b>" + total + "</b>" + (due.length ? " · مستحق <b>" + due.length + "</b>" : (total - dc ? " · فاضل <b>" + (total - dc) + "</b>" : " · تمام 👌"))
+      ? "خلصت <b>" + dcAll + "</b> من <b>" + total + "</b>" + (dueAll ? " · مستحق <b>" + dueAll + "</b>" : (total - dcAll ? " · فاضل <b>" + (total - dcAll) + "</b>" : " · تمام 👌"))
       : "لسه مفيش تاسكات النهاردة";
+
+    var searching = !!normSearch(query);
+    var sc = $("searchCount"), sx = $("searchClear");
+    if(sc){
+      sc.hidden = !searching;
+      sc.textContent = searching ? matched + (matched === 1 ? " نتيجة" : " نتائج") : "";
+    }
+    if(sx) sx.hidden = !searching;
 
     function fill(listId, secId, arr, countId){
       var box = $(listId), sec = $(secId);
@@ -1315,20 +1536,27 @@
     fill("waitList", "waitSec", wait, "waitCount");
     fill("doneList", "doneSec", done, "doneCount");
 
+    var nr = $("noResults");
+    if(nr){
+      nr.textContent = "";
+      if(searching && !matched && total) nr.appendChild(emptyNode("search"));
+    }
+
     var list = $("list");
     list.textContent = "";
     if(!total){
-      list.appendChild(emptyNode("first"));
+      if(!searching) list.appendChild(emptyNode("first"));
       $("openSec").hidden = true;
     } else {
       $("openSec").hidden = !open.length && !draft;
       for(i=0;i<open.length;i++) list.appendChild(row(open[i]));
       if(draft) list.appendChild(draftRow());
-      if(!open.length && !due.length && !draft) list.appendChild(emptyNode("all"));
+      if(!searching && !open.length && !due.length && !draft) list.appendChild(emptyNode("all"));
     }
     var oc = $("openCount");
     if(open.length){ oc.hidden = false; oc.textContent = String(open.length); }
     else { oc.hidden = true; oc.textContent = ""; }
+    paintPeople();
   }
 
   /* ---------- cells: keyboard flow ---------- */
@@ -1352,7 +1580,7 @@
     return false;
   }
   function newDraft(returnCol){
-    draft = { p: pick, s: "", returnCol: returnCol || 0 };
+    draft = { p: pick, s: ST_WORKING, person: cleanText($("newPerson").value, 60), returnCol: returnCol || 0 };
     render();
     focusCell(null, 0);
   }
@@ -1428,14 +1656,18 @@
     var v = cleanCellText(val);
 
     if(isDraft){
-      if(!draft) draft = { p: pick, s: "", returnCol: 0 };
+      if(!draft) draft = { p: pick, s: ST_WORKING, person: "", returnCol: 0 };
       if(col === 0){
         if(!v){ render(); focusCell(null, 0); return; }
         var ret = draft.returnCol || 0;
         var nid = uid();
-        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null, s:draft.s });
+        var wantWait = draft.s === ST_WAITING;
+        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null,
+          s: wantWait ? ST_WORKING : draft.s, person: draft.person || "", hist: [] });
+        if(draft.person && cleanText($("newPerson").value, 60) === draft.person) $("newPerson").value = "";
         draft = null;
         save(); render();
+        if(wantWait){ setStatus(nid, ST_WAITING); return; }
         if(move === "down"){ newDraft(ret); return; }
         focusCell(nid, ret);
         return;
@@ -1448,10 +1680,13 @@
 
     var t = find(id);
     if(!t){ render(); return; }
-    if(col === 0){ if(v) t.t = v; }
-    else if(col === 1){ t.p = clampP(v); }
-    else { t.s = v.slice(0, 24); }
-    save(); render();
+    if(col === 2){
+      if(setStatus(id, v.slice(0, 24))) return; /* اتفتح سؤال المتابعة */
+    } else {
+      if(col === 0){ if(v) t.t = v; }
+      else if(col === 1){ t.p = clampP(v); }
+      save(); render();
+    }
     if(move === "down"){
       if(last){ newDraft(col); return; }
       focusAt(flat + 3);
@@ -1475,9 +1710,12 @@
     }
     pick = clampP($("newPri").value);
     $("newPri").value = pick;
-    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, s:""});
+    paintPriLabels();
+    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null,
+      s:ST_WORKING, person:cleanText($("newPerson").value, 60), hist:[]});
     save();
     inp.value = "";
+    $("newPerson").value = "";
     render();
     inp.focus();
   }
@@ -1496,21 +1734,47 @@
     $("askGo").textContent = "متابعة بعد " + daysWord(d);
     if(t) $("askCal").href = gcalUrl(t.t, due);
   }
-  function openAsk(id){
+  function paintAskChips(){
+    var box = $("askChips");
+    var cur = cleanText($("askStep").value, 140);
+    box.textContent = "";
+    for(var i=0;i<STEP_CHIPS.length;i++){
+      (function(name){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (name === cur ? " on" : "");
+        b.textContent = name;
+        b.addEventListener("click", function(){
+          $("askStep").value = name;
+          paintAskChips();
+        });
+        box.appendChild(b);
+      })(STEP_CHIPS[i]);
+    }
+  }
+  function openAsk(id, fromStatus){
     var t = find(id);
     if(!t) return;
+    if(!fromStatus) askPrevStatus = null;
     askId = id;
     var again = t.st === "wait";
     $("askQ").textContent = again ? "محتاج تتابعه تاني؟" : "محتاج تتابعه بعد كده؟";
-    $("askTask").textContent = t.t;
+    $("askTask").textContent = t.t + (t.person ? " · " + t.person : "");
     $("askDays").value = 1;
+    $("askStep").value = "";
+    paintAskChips();
     syncAsk();
     hideToast();
     $("back").classList.add("on");
     $("askSheet").classList.add("on");
     document.body.classList.add("locked");
   }
-  function closeAsk(){
+  function closeAsk(restore){
+    if(restore && askPrevStatus !== null){
+      var t = find(askId);
+      if(t && t.st !== "wait"){ t.s = askPrevStatus; save(); render(); }
+    }
+    askPrevStatus = null;
     $("back").classList.remove("on");
     $("askSheet").classList.remove("on");
     document.body.classList.remove("locked");
@@ -1520,23 +1784,27 @@
     var t = find(askId);
     if(!t) return;
     var d = askDays(), due = addDaysISO(d), again = t.st === "wait";
+    addHistory(t, $("askStep").value);
     t.st = "wait";
     t.due = due;
     t.da = null;
+    t.s = ST_WAITING;
     save();
     var lbl = dueLabel(due);
-    closeAsk();
+    closeAsk(false);
     render();
     showToast(again ? ("المتابعة بقت " + lbl) : ("هيظهر في المتابعة " + lbl), null);
   }
   function askClose(){
     var t = find(askId);
     if(!t) return;
+    addHistory(t, $("askStep").value);
     t.st = "done";
     t.da = Date.now();
     t.due = null;
+    if(t.s === ST_WAITING) t.s = "";
     save();
-    closeAsk();
+    closeAsk(false);
     render();
   }
   function reopen(id){
@@ -1545,6 +1813,7 @@
     t.st = "open";
     t.da = null;
     t.due = null;
+    t.s = ST_WORKING;
     save();
     render();
   }
@@ -1621,12 +1890,71 @@
   }
 
   /* ---------- edit sheet ---------- */
+  function paintPriLabels(){
+    var n = $("newPriLabel"), e = $("edPriLabel");
+    if(n) n.textContent = priLabel($("newPri").value);
+    if(e) e.textContent = priLabel($("edPri").value);
+  }
+  function paintEditHist(){
+    var box = $("edHist");
+    box.textContent = "";
+    if(!editHist.length){
+      var empty = document.createElement("div");
+      empty.className = "hist-empty";
+      empty.textContent = "لسه مفيش خطوات متسجلة. سجّل أول خطوة من تحت، وبعدين دوس حفظ.";
+      box.appendChild(empty);
+      return;
+    }
+    for(var i=editHist.length-1;i>=0;i--){
+      (function(idx){
+        var h = editHist[idx];
+        var rowEl = document.createElement("div");
+        rowEl.className = "hist-row";
+        var main = document.createElement("div");
+        main.className = "hist-main";
+        var txt = document.createElement("div");
+        txt.className = "hist-txt";
+        txt.textContent = h.text;
+        var when = document.createElement("div");
+        when.className = "hist-when";
+        when.textContent = relTimeLabel(h.at) + " · " + dateLabel(iso(new Date(h.at))) + " · " + stamp(h.at);
+        main.appendChild(txt);
+        main.appendChild(when);
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "hist-del";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "امسح الخطوة: " + h.text);
+        del.addEventListener("click", function(){
+          editHist.splice(idx, 1);
+          paintEditHist();
+        });
+        rowEl.appendChild(main);
+        rowEl.appendChild(del);
+        box.appendChild(rowEl);
+      })(i);
+    }
+  }
+  function addEditStep(){
+    var v = cleanText($("edStep").value, 140);
+    if(!v){ $("edStep").focus(); return; }
+    editHist.push({ id: uid(), text: v, at: Date.now() });
+    if(editHist.length > 100) editHist = editHist.slice(-100);
+    $("edStep").value = "";
+    paintEditHist();
+    $("edStep").focus();
+  }
   function openSheet(id){
     var t = find(id);
     if(!t) return;
     editId = id;
+    editHist = normHist(t.hist);
     $("edText").value = t.t;
+    $("edPerson").value = t.person || "";
     $("edPri").value = t.p;
+    $("edStep").value = "";
+    paintPriLabels();
+    paintEditHist();
     if(t.st === "wait"){
       $("edDueWrap").hidden = false;
       $("edDue").value = t.due;
@@ -1645,14 +1973,23 @@
     $("sheet").classList.remove("on");
     document.body.classList.remove("locked");
     editId = null;
+    editHist = [];
   }
   function saveEdit(){
     var t = find(editId);
     if(!t) return closeSheet();
     var v = $("edText").value.replace(/\s+/g, " ").trim();
     if(!v){ $("edText").focus(); return; }
+    /* لو كتب خطوة ولسه ما سجّلهاش، سجّلها مع الحفظ بدل ما تضيع */
+    var pending = cleanText($("edStep").value, 140);
+    if(pending){
+      editHist.push({ id: uid(), text: pending, at: Date.now() });
+      if(editHist.length > 100) editHist = editHist.slice(-100);
+    }
     t.t = v;
+    t.person = cleanText($("edPerson").value, 60);
     t.p = clampP($("edPri").value);
+    t.hist = editHist.slice();
     if(t.st === "wait" && $("edDue").value){ t.due = $("edDue").value; }
     save();
     render();
@@ -1662,17 +1999,34 @@
   /* ---------- wiring ---------- */
   function step(input, delta){
     input.value = clampP(clampP(input.value) + delta);
+    paintPriLabels();
   }
   $("priMinus").addEventListener("click", function(){ step($("newPri"), -1); });
   $("priPlus").addEventListener("click", function(){ step($("newPri"), 1); });
-  $("newPri").addEventListener("change", function(){ $("newPri").value = clampP($("newPri").value); });
+  $("newPri").addEventListener("input", paintPriLabels);
+  $("newPri").addEventListener("change", function(){ $("newPri").value = clampP($("newPri").value); paintPriLabels(); });
   $("edPriMinus").addEventListener("click", function(){ step($("edPri"), -1); });
   $("edPriPlus").addEventListener("click", function(){ step($("edPri"), 1); });
-  $("edPri").addEventListener("change", function(){ $("edPri").value = clampP($("edPri").value); });
+  $("edPri").addEventListener("input", paintPriLabels);
+  $("edPri").addEventListener("change", function(){ $("edPri").value = clampP($("edPri").value); paintPriLabels(); });
 
   $("addBtn").addEventListener("click", add);
   $("newTask").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); add(); }
+  });
+  $("newPerson").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); add(); }
+  });
+
+  $("search").addEventListener("input", function(){
+    query = this.value;
+    render();
+  });
+  $("searchClear").addEventListener("click", function(){
+    query = "";
+    $("search").value = "";
+    render();
+    $("search").focus();
   });
 
   $("clearDone").addEventListener("click", askClearDone);
@@ -1696,14 +2050,22 @@
   $("edText").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); saveEdit(); }
   });
+  $("edPerson").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); saveEdit(); }
+  });
+  $("edStepAdd").addEventListener("click", addEditStep);
+  $("edStep").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); addEditStep(); }
+  });
 
   $("askMinus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() - 1); syncAsk(); });
   $("askPlus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() + 1); syncAsk(); });
   $("askDays").addEventListener("input", syncAsk);
   $("askDays").addEventListener("change", function(){ this.value = clampD(this.value); syncAsk(); });
+  $("askStep").addEventListener("input", paintAskChips);
   $("askGo").addEventListener("click", askGo);
   $("askDone").addEventListener("click", askClose);
-  $("askCancel").addEventListener("click", closeAsk);
+  $("askCancel").addEventListener("click", function(){ closeAsk(true); });
   $("gear").addEventListener("click", openSettings);
   $("expBtn").addEventListener("click", doExport);
   $("openBtn").addEventListener("click", doOpen);
@@ -1726,9 +2088,9 @@
     var v = $("stCustom").value.replace(/\s+/g, " ").trim();
     if(!v){ $("stCustom").focus(); return; }
     if(v.length > 24) v = v.slice(0, 24);
-    setStatus(stId, v);
+    var openedAsk = setStatus(stId, v);
     $("stCustom").value = "";
-    paintStatusOpts();
+    if(!openedAsk) paintStatusOpts();
   });
   $("stCustom").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); $("stSave").click(); }
@@ -1759,6 +2121,7 @@
   /* ---------- boot ---------- */
   $("greg").textContent = todayLabel();
   $("newPri").value = pick;
+  paintPriLabels();
   render();
   paintStList();
   onScroll();
@@ -1766,6 +2129,7 @@
 
   /* hooks for automated checks only */
   window.__mahami = {gcalUrl:gcalUrl, tasks:function(){ return tasks; }, statuses:function(){ return statuses; },
+    payload:filePayload, normSearch:normSearch, priLabel:priLabel,
     fs:function(){ return {state:FS.state, name:FS.name, last:FS.last, loadedAt:FS.loadedAt, reason:FS.reason, supported:fsApi()}; },
     savedAt:function(){ return lastSaved; },
     fsSetHandle:function(h){ FS.handle = h; FS.name = (h && h.name) || "tasks.json"; FS.state = h ? "linked" : "none"; paintFs(); },
@@ -1773,7 +2137,6 @@
     fsWriteNow:fsWrite};
 })();
 </script>
-
 <script>
 /* offline shell, only when the app is served over http/https */
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
