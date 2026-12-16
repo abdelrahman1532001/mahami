@@ -109,6 +109,7 @@
   .pk-in:focus{outline:none}
   .c-hint{margin-top:9px; font-size:11px; color:var(--muted)}
   .pri-lab{font-size:11.5px; font-weight:700; color:var(--ink2); white-space:nowrap}
+  .fld .pri-lab{margin-inline-start:8px}
 
   /* ---------- search ---------- */
   .search{margin-top:13px; padding:11px 12px; display:flex; align-items:center; gap:8px}
@@ -386,13 +387,7 @@
     <label class="c-lab" for="newTask">تاسك جديد</label>
     <input id="newTask" class="c-in" type="text" maxlength="140" autocomplete="off"
            enterkeyhint="done" placeholder="اكتب التاسك هنا…">
-    <div class="c-row">
-      <div class="pk">
-        <button type="button" class="stp" id="priMinus" aria-label="أهم أكتر">−</button>
-        <input class="pk-in" id="newPri" type="number" inputmode="numeric" min="1" max="7" step="1" value="1" aria-label="أولوية التاسك">
-        <button type="button" class="stp" id="priPlus" aria-label="أقل أهمية">+</button>
-      </div>
-      <span class="pri-lab" id="newPriLabel">مهمة جدًا</span>
+    <div class="c-row" id="newPriHost">
       <button type="button" class="add" id="addBtn">ضيف</button>
     </div>
     <div class="c-hint">الأولوية من ١ لـ ٧، والأصغر أهم: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة.</div>
@@ -452,14 +447,8 @@
   <div class="grip"></div>
   <div class="sh-h" id="shTitle">تعديل التاسك</div>
   <label class="fld"><span>التاسك</span><input type="text" id="edText" maxlength="140" autocomplete="off"></label>
-  <div class="fld">
+  <div class="fld" id="edPriHost">
     <span>الأولوية (الأصغر أهم)</span>
-    <div class="pk">
-      <button type="button" class="stp" id="edPriMinus" aria-label="أهم أكتر">−</button>
-      <input class="pk-in" id="edPri" type="number" inputmode="numeric" min="1" max="7" step="1" value="1" aria-label="أولوية التاسك">
-      <button type="button" class="stp" id="edPriPlus" aria-label="أقل أهمية">+</button>
-    </div>
-    <span class="pri-lab" id="edPriLabel" style="margin-inline-start:8px">مهمة جدًا</span>
   </div>
   <label class="fld" id="edDueWrap" hidden><span>تاريخ المتابعة</span><input type="date" id="edDue"></label>
   <div class="hist-h">سجل المتابعة</div>
@@ -550,10 +539,14 @@
   function $(id){ return document.getElementById(id); }
   function p2(n){ return (n < 10 ? "0" : "") + n; }
   function uid(){ return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  /* ---------- الأولوية: قاعدة واحدة، تسمية واحدة، عدّاد واحد، شيب واحد ----------
+     كل مكان بيعدّل الأولوية بيستخدم priCounter، وكل مكان بيعرضها بيستخدم priChip.
+     الحد الأدنى والأقصى والتسمية مكتوبين هنا بس. */
+  var PRI_MIN = 1, PRI_MAX = 7;
   function clampP(v){
     var n = parseInt(v, 10);
-    if(!isFinite(n) || n < 1) n = 1;
-    if(n > 7) n = 7;
+    if(!isFinite(n) || n < PRI_MIN) n = PRI_MIN;
+    if(n > PRI_MAX) n = PRI_MAX;
     return n;
   }
   function priLabel(p){
@@ -563,6 +556,67 @@
     if(p === 3) return "عادية";
     if(p === 4) return "منخفضة";
     return "منخفضة جدًا";
+  }
+  /* العدّاد: − [الرقم] + والتسمية اللي جنبه. بيرجّع { el, lab, get, set } */
+  function priCounter(ids){
+    var wrap = document.createElement("div");
+    wrap.className = "pk";
+    function mkBtn(id, sign, aria){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "stp"; b.id = id;
+      b.setAttribute("aria-label", aria);
+      b.textContent = sign;
+      return b;
+    }
+    var minus = mkBtn(ids.minus, "−", "أهم أكتر");
+    var input = document.createElement("input");
+    input.className = "pk-in"; input.id = ids.input;
+    input.type = "number"; input.setAttribute("inputmode", "numeric");
+    input.min = String(PRI_MIN); input.max = String(PRI_MAX); input.step = "1";
+    input.setAttribute("aria-label", "أولوية التاسك");
+    var plus = mkBtn(ids.plus, "+", "أقل أهمية");
+    var lab = document.createElement("span");
+    lab.className = "pri-lab"; lab.id = ids.label;
+    wrap.appendChild(minus); wrap.appendChild(input); wrap.appendChild(plus);
+
+    function get(){ return clampP(input.value); }
+    function paint(){ lab.textContent = priLabel(get()); }
+    function set(v){ input.value = String(clampP(v)); paint(); }
+    function bump(d){ set(get() + d); }
+    function tidy(){
+      if(input.value === ""){ paint(); return; }   /* فاضي لحظيًا: بيرجع ١ لوحده */
+      var n = clampP(input.value);
+      if(input.value !== String(n)) input.value = String(n);
+      paint();
+    }
+    minus.addEventListener("click", function(){ bump(-1); });
+    plus.addEventListener("click", function(){ bump(1); });
+    input.addEventListener("input", tidy);
+    input.addEventListener("change", function(){ set(input.value); });
+    input.addEventListener("blur", function(){ set(input.value); });
+    input.addEventListener("keydown", function(e){
+      if(e.key === "ArrowUp"){ e.preventDefault(); bump(1); }
+      else if(e.key === "ArrowDown"){ e.preventDefault(); bump(-1); }
+    });
+    set(PRI_MIN);
+    return { el: wrap, lab: lab, get: get, set: set, input: input };
+  }
+  /* الشيب اللي على الكارت وفي سطر المسودة */
+  function priChip(p, id){
+    var n = clampP(p);
+    var c = cellEl("pri pri-cell" + (n === 1 ? " one" : ""), 1, n, n + " · " + priLabel(n), id);
+    c.setAttribute("aria-label", "الأولوية " + n + "، " + priLabel(n));
+    return c;
+  }
+  var newPri = priCounter({ minus:"priMinus", input:"newPri", plus:"priPlus", label:"newPriLabel" });
+  var edPri = priCounter({ minus:"edPriMinus", input:"edPri", plus:"edPriPlus", label:"edPriLabel" });
+  function mountPri(){
+    var host = $("newPriHost"), addBtn = $("addBtn");
+    host.insertBefore(newPri.lab, addBtn);
+    host.insertBefore(newPri.el, newPri.lab);
+    var ed = $("edPriHost");
+    ed.appendChild(edPri.el);
+    ed.appendChild(edPri.lab);
   }
   function cleanText(v, max){
     var s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
@@ -1151,8 +1205,7 @@
     body.appendChild(tt);
     body.appendChild(meta);
 
-    var pr = cellEl("pri pri-cell" + (t.p === 1 ? " one" : ""), 1, t.p, t.p + " · " + priLabel(t.p), t.id);
-    pr.setAttribute("aria-label", "الأولوية " + t.p + "، " + priLabel(t.p));
+    var pr = priChip(t.p, t.id);
     pr.addEventListener("click", function(){ pr.focus(); openSheet(t.id); });
 
     el.appendChild(chk);
@@ -1177,7 +1230,7 @@
     meta.appendChild(hint);
     body.appendChild(tt);
     body.appendChild(meta);
-    var pr = cellEl("pri pri-cell" + (draft.p === 1 ? " one" : ""), 1, draft.p, draft.p + " · " + priLabel(draft.p), null);
+    var pr = priChip(draft.p, null);
     el.appendChild(ghost);
     el.appendChild(body);
     el.appendChild(pr);
@@ -1416,9 +1469,8 @@
       inp.focus();
       return;
     }
-    pick = clampP($("newPri").value);
-    $("newPri").value = pick;
-    paintPriLabels();
+    pick = newPri.get();
+    newPri.set(pick);
     tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, hist:[]});
     save();
     inp.value = "";
@@ -1549,11 +1601,6 @@
   }
 
   /* ---------- edit sheet ---------- */
-  function paintPriLabels(){
-    var n = $("newPriLabel"), e = $("edPriLabel");
-    if(n) n.textContent = priLabel($("newPri").value);
-    if(e) e.textContent = priLabel($("edPri").value);
-  }
   function paintEditHist(){
     var box = $("edHist");
     box.textContent = "";
@@ -1609,9 +1656,8 @@
     editId = id;
     editHist = normHist(t.hist);
     $("edText").value = t.t;
-    $("edPri").value = t.p;
+    edPri.set(t.p);
     $("edStep").value = "";
-    paintPriLabels();
     paintEditHist();
     if(t.st === "wait"){
       $("edDueWrap").hidden = false;
@@ -1645,7 +1691,7 @@
       if(editHist.length > 100) editHist = editHist.slice(-100);
     }
     t.t = v;
-    t.p = clampP($("edPri").value);
+    t.p = edPri.get();
     t.hist = editHist.slice();
     if(t.st === "wait" && $("edDue").value){ t.due = $("edDue").value; }
     save();
@@ -1654,19 +1700,6 @@
   }
 
   /* ---------- wiring ---------- */
-  function step(input, delta){
-    input.value = clampP(clampP(input.value) + delta);
-    paintPriLabels();
-  }
-  $("priMinus").addEventListener("click", function(){ step($("newPri"), -1); });
-  $("priPlus").addEventListener("click", function(){ step($("newPri"), 1); });
-  $("newPri").addEventListener("input", paintPriLabels);
-  $("newPri").addEventListener("change", function(){ $("newPri").value = clampP($("newPri").value); paintPriLabels(); });
-  $("edPriMinus").addEventListener("click", function(){ step($("edPri"), -1); });
-  $("edPriPlus").addEventListener("click", function(){ step($("edPri"), 1); });
-  $("edPri").addEventListener("input", paintPriLabels);
-  $("edPri").addEventListener("change", function(){ $("edPri").value = clampP($("edPri").value); paintPriLabels(); });
-
   $("addBtn").addEventListener("click", add);
   $("newTask").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); add(); }
@@ -1749,9 +1782,9 @@
   window.addEventListener("scroll", onScroll, {passive:true});
 
   /* ---------- boot ---------- */
+  mountPri();
   $("greg").textContent = todayLabel();
-  $("newPri").value = pick;
-  paintPriLabels();
+  newPri.set(pick);
   render();
   onScroll();
   fsStartup();
