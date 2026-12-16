@@ -108,7 +108,6 @@
   .pk-in::-webkit-outer-spin-button,.pk-in::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
   .pk-in:focus{outline:none}
   .c-hint{margin-top:9px; font-size:11px; color:var(--muted)}
-  .c-person{margin-top:9px; font-size:13.5px; padding:11px 13px}
   .pri-lab{font-size:11.5px; font-weight:700; color:var(--ink2); white-space:nowrap}
 
   /* ---------- search ---------- */
@@ -168,7 +167,6 @@
   .fact{font-size:11px; line-height:1.5; color:var(--muted); white-space:nowrap}
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
-  .fact.who{color:var(--ink2); font-weight:700}
   .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
   .pri{min-width:24px; text-align:center; font-size:11.5px; font-weight:700; border-radius:8px;
     padding:3px 7px; white-space:nowrap; color:var(--accent); background:var(--soft);
@@ -224,29 +222,16 @@
   .ask-unit{font-size:12px; color:var(--muted); margin-inline-end:auto}
   .ask-date{font-size:12px; color:var(--ink2); background:var(--soft); border-radius:11px;
     padding:9px 11px; margin-bottom:2px; line-height:1.65}
-  .linkbtn{display:block; width:100%; margin-top:8px; background:none; border:0;
-    color:var(--muted); font-size:12.5px; font-weight:700; cursor:pointer; padding:8px}
-  .st{flex:0 0 auto; max-width:112px; margin-top:1px; font-size:10.5px; font-weight:700;
-    border-radius:9px; padding:6px 8px; border:1px solid var(--brd); background:transparent;
-    color:var(--muted); cursor:pointer; white-space:nowrap; overflow:hidden;
-    text-overflow:ellipsis; line-height:1.2; text-align:center}
-  .st.has{color:var(--accent); background:var(--soft); border-color:transparent}
-  .st:active{transform:scale(.97)}
+  .fu-box{border:1px solid var(--brd); border-radius:16px; background:var(--card);
+    padding:12px 12px 13px; margin-bottom:9px}
+  .fu-h{font-size:11.5px; color:var(--muted); margin:0 2px 8px}
+  .fu-box .ask-date{margin:0 0 10px}
+  .fu-box .btn{width:100%; display:block}
+  .pri-cell{flex:0 0 auto; margin-top:1px; padding:5px 9px; font-size:12px; line-height:1.2}
   .gear{width:34px; height:34px; margin-inline-start:6px; padding:0; border:0; border-radius:10px;
     background:transparent; color:var(--ink2); display:grid; place-items:center; cursor:pointer}
   .gear:active{background:var(--soft)}
   .gear svg{width:19px; height:19px}
-  .st-opts{display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 12px}
-  .stopt{font-size:12.5px; font-weight:700; padding:9px 13px; border-radius:11px;
-    border:1px solid var(--brd); background:var(--card); color:var(--ink2); cursor:pointer}
-  .stopt.on{border-color:var(--accent); color:var(--accent); background:var(--soft)}
-  .stopt:active{transform:scale(.97)}
-  .set-note{font-size:11.5px; color:var(--muted); line-height:1.7; margin:0 2px 12px}
-  .set-list{max-height:44vh; overflow:auto; margin-bottom:10px}
-  .set-row{display:flex; align-items:center; gap:6px; margin-bottom:7px}
-  .set-row input{flex:1 1 auto; min-width:0; font-size:13.5px; padding:10px 11px; border-radius:11px;
-    border:1px solid var(--brd); background:var(--bg); color:var(--ink)}
-  .set-row input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
   body.no-file .today, body.no-file .composer, body.no-file .search, body.no-file .obar,
   body.no-file #dueSec, body.no-file #openSec, body.no-file #waitSec, body.no-file #doneSec,
   body.no-file #dueList, body.no-file #list, body.no-file #waitList, body.no-file #doneList,
@@ -262,7 +247,7 @@
   .cell:focus{box-shadow:0 0 0 2px var(--accent); border-radius:8px}
   .cell-in{font:inherit; color:inherit; background:var(--bg); border:1px solid var(--accent);
     border-radius:8px; padding:1px 6px; width:100%; min-width:70px; text-align:start}
-  .pri .cell-in, .st .cell-in{width:auto; min-width:0}
+  .pri .cell-in{width:auto; min-width:0}
   .cell-in.cell-num{width:42px; min-width:42px; text-align:center; font-variant-numeric:tabular-nums}
   .task.is-draft{border-style:dashed; background:transparent; box-shadow:none}
   .t.ph{color:var(--muted); font-weight:600}
@@ -284,11 +269,6 @@
   .fs-note{font-size:11px; line-height:1.75; color:var(--muted); margin:10px 2px 0}
   .fs-note b{color:var(--ink2); font-weight:700}
   .fs-note.warn{color:var(--due-ink)}
-  .sbtn{flex:0 0 auto; width:32px; height:34px; padding:0; border:1px solid var(--brd);
-    border-radius:10px; background:transparent; color:var(--ink2); cursor:pointer;
-    display:grid; place-items:center}
-  .sbtn:disabled{opacity:.3}
-  .sbtn svg{width:15px; height:15px}
   .fld{display:block; margin-bottom:12px}
   .fld > span{display:block; font-size:11.5px; color:var(--muted); margin-bottom:6px}
   .fld > input{width:100%; font-size:15px; padding:12px 13px; border-radius:14px;
@@ -305,11 +285,6 @@
   .btn:active{transform:scale(.985)}
 
   /* ---------- last step / history ---------- */
-  .chips{display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 10px}
-  .chip{font-size:12.5px; font-weight:700; padding:8px 12px; border-radius:999px;
-    border:1px solid var(--brd); background:var(--card); color:var(--ink2); cursor:pointer}
-  .chip.on{border-color:var(--accent); color:var(--accent); background:var(--soft)}
-  .chip:active{transform:scale(.97)}
   .hist-h{font-size:11.5px; color:var(--muted); margin:2px 0 8px}
   .hist-list{margin-bottom:10px}
   .hist-row{display:flex; align-items:flex-start; gap:8px; padding:9px 11px; margin-bottom:7px;
@@ -353,8 +328,6 @@
     transition:opacity .24s ease, transform .24s ease}
   .toast.on{opacity:1; transform:none; pointer-events:auto}
   .toast span{flex:1 1 auto; min-width:0}
-  .toast button{flex:0 0 auto; background:transparent; border:0; color:#8fd3bf;
-    font-weight:700; font-size:13px; cursor:pointer; padding:4px 2px}
 
   :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
@@ -404,8 +377,6 @@
     </div>
   </section>
 
-  <datalist id="stList"></datalist>
-  <datalist id="personList"></datalist>
   <section class="card obar" id="oBar" hidden>
     <div class="obar-t" id="oBarTxt"></div>
     <button type="button" class="obar-b" id="oBarBtn" hidden></button>
@@ -415,24 +386,22 @@
     <label class="c-lab" for="newTask">تاسك جديد</label>
     <input id="newTask" class="c-in" type="text" maxlength="140" autocomplete="off"
            enterkeyhint="done" placeholder="اكتب التاسك هنا…">
-    <input id="newPerson" class="c-in c-person" type="text" maxlength="60" autocomplete="off"
-           list="personList" enterkeyhint="done" placeholder="مستني مين؟ (اختياري)">
     <div class="c-row">
       <div class="pk">
         <button type="button" class="stp" id="priMinus" aria-label="أهم أكتر">−</button>
-        <input class="pk-in" id="newPri" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="أولوية التاسك">
+        <input class="pk-in" id="newPri" type="number" inputmode="numeric" min="1" max="7" step="1" value="1" aria-label="أولوية التاسك">
         <button type="button" class="stp" id="priPlus" aria-label="أقل أهمية">+</button>
       </div>
       <span class="pri-lab" id="newPriLabel">مهمة جدًا</span>
       <button type="button" class="add" id="addBtn">ضيف</button>
     </div>
-    <div class="c-hint">الأولوية: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة. الأصغر أهم.</div>
+    <div class="c-hint">الأولوية من ١ لـ ٧، والأصغر أهم: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة.</div>
   </section>
 
   <section class="card search" role="search">
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
     <input id="search" type="search" autocomplete="off" enterkeyhint="search"
-           placeholder="دوّر باسم التاسك أو الشخص أو آخر خطوة…" aria-label="بحث في التاسكات">
+           placeholder="دوّر باسم التاسك أو آخر خطوة…" aria-label="بحث في التاسكات">
     <span class="search-n" id="searchCount" hidden></span>
     <button type="button" class="search-x" id="searchClear" aria-label="امسح البحث" hidden>×</button>
   </section>
@@ -483,12 +452,11 @@
   <div class="grip"></div>
   <div class="sh-h" id="shTitle">تعديل التاسك</div>
   <label class="fld"><span>التاسك</span><input type="text" id="edText" maxlength="140" autocomplete="off"></label>
-  <label class="fld"><span>مستني مين؟</span><input type="text" id="edPerson" maxlength="60" autocomplete="off" list="personList" placeholder="اسم الشخص (اختياري)"></label>
   <div class="fld">
     <span>الأولوية (الأصغر أهم)</span>
     <div class="pk">
       <button type="button" class="stp" id="edPriMinus" aria-label="أهم أكتر">−</button>
-      <input class="pk-in" id="edPri" type="number" inputmode="numeric" min="1" max="99" step="1" value="1" aria-label="أولوية التاسك">
+      <input class="pk-in" id="edPri" type="number" inputmode="numeric" min="1" max="7" step="1" value="1" aria-label="أولوية التاسك">
       <button type="button" class="stp" id="edPriPlus" aria-label="أقل أهمية">+</button>
     </div>
     <span class="pri-lab" id="edPriLabel" style="margin-inline-start:8px">مهمة جدًا</span>
@@ -513,40 +481,21 @@
   <div class="sh-h" id="askTitle">خلصت التاسك ده؟</div>
   <div class="ask-t" id="askTask"></div>
   <div class="ask-q" id="askQ">محتاج تتابعه بعد كده؟</div>
-  <div class="hist-h">آخر خطوة حصلت؟ (اختياري)</div>
-  <div class="chips" id="askChips"></div>
-  <label class="fld"><span>أو اكتبها بنفسك</span>
-    <input type="text" id="askStep" maxlength="140" autocomplete="off" placeholder="مثلاً: بعت الميل">
-  </label>
-  <div class="ask-row">
-    <div class="pk">
-      <button type="button" class="stp" id="askMinus" aria-label="أيام أقل">−</button>
-      <input class="pk-in" id="askDays" type="number" inputmode="numeric" min="1" max="365" step="1" value="1" aria-label="عدد أيام المتابعة">
-      <button type="button" class="stp" id="askPlus" aria-label="أيام أكتر">+</button>
+  <div class="fu-box">
+    <div class="fu-h">متابعة بعد</div>
+    <div class="ask-row">
+      <div class="pk">
+        <button type="button" class="stp" id="askMinus" aria-label="أيام أقل">−</button>
+        <input class="pk-in" id="askDays" type="number" inputmode="numeric" min="1" max="365" step="1" value="1" aria-label="عدد أيام المتابعة">
+        <button type="button" class="stp" id="askPlus" aria-label="أيام أكتر">+</button>
+      </div>
+      <span class="ask-unit">يوم</span>
     </div>
-    <span class="ask-unit">يوم</span>
-    <a class="mini" id="askCal" href="#" target="_blank" rel="noopener">حطها في التقويم</a>
+    <div class="ask-date" id="askDateText"></div>
+    <button type="button" class="btn pri" id="askGo">متابعة</button>
   </div>
-  <div class="ask-date" id="askDateText"></div>
   <div class="acts-btns">
-    <button type="button" class="btn pri" id="askGo">متابعة بعد يوم</button>
-    <button type="button" class="btn gho wide" id="askDone">لا، خلص خالص</button>
-  </div>
-  <button type="button" class="linkbtn" id="askCancel">بلاش</button>
-</div>
-
-<!-- task status -->
-<div class="sheet" id="stSheet" role="dialog" aria-modal="true" aria-labelledby="stTitle">
-  <div class="grip"></div>
-  <div class="sh-h" id="stTitle">حالة التاسك</div>
-  <div class="ask-t" id="stTask"></div>
-  <div class="st-opts" id="stOpts"></div>
-  <label class="fld"><span>أو اكتب حالة بنفسك</span>
-    <input type="text" id="stCustom" maxlength="24" autocomplete="off" placeholder="مثلاً: مستني موافقة">
-  </label>
-  <div class="acts-btns">
-    <button type="button" class="btn pri" id="stSave">حفظ الحالة</button>
-    <button type="button" class="btn gho wide" id="stClose">تمام</button>
+    <button type="button" class="btn gho wide" id="askDone">خلصت خلاص</button>
   </div>
 </div>
 
@@ -554,15 +503,7 @@
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="grip"></div>
   <div class="sh-h" id="setTitle">الإعدادات</div>
-  <div class="set-note">رتّب الحالات اللي بتستخدمها، أو غيّر أسمائها. لو مسحت حالة مستخدمة في تاسك، التاسك هيفضل شايل اسمها لحد ما تغيّره.</div>
-  <div class="set-list" id="setList"></div>
-  <div class="set-row" style="margin-top:2px">
-    <input type="text" id="newStatus" maxlength="24" autocomplete="off" placeholder="حالة جديدة…">
-    <button type="button" class="sbtn" id="addStatus" aria-label="أضف حالة">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-    </button>
-  </div>
-  <div class="set-h">الملف</div>
+  <div class="set-h" style="margin-top:4px;padding-top:0;border-top:0">الملف</div>
   <div class="fs-btns">
     <button type="button" class="fs-btn hide" id="openBtn">افتح ملف</button>
     <button type="button" class="fs-btn hide" id="expBtn">تصدير نسخة احتياطية</button>
@@ -589,7 +530,6 @@
 
 <div class="toast" id="toast" role="status">
   <span id="toastMsg"></span>
-  <button type="button" id="toastUndo">رجّعه</button>
 </div>
 
 <script>
@@ -599,20 +539,12 @@
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
   var tasks = [];
-  var DEFAULT_STATUSES = ["شغال عليه","مستني رد","متوقف"];
-  var ST_WORKING = "شغال عليه";
-  var ST_WAITING = "مستني رد";
-  var STEP_CHIPS = ["بعت الميل","بعت تذكير","رد عليّا","لسه مستني"];
-  var statuses = DEFAULT_STATUSES.slice();
   var pick = 1;
   var query = "";
   var editId = null;
   var editHist = [];
   var askId = null;
-  var askPrevStatus = null;
-  var stId = null;
   var confirmFn = null;
-  var undo = null;
   var toastTimer = null;
 
   function $(id){ return document.getElementById(id); }
@@ -621,7 +553,7 @@
   function clampP(v){
     var n = parseInt(v, 10);
     if(!isFinite(n) || n < 1) n = 1;
-    if(n > 99) n = 99;
+    if(n > 7) n = 7;
     return n;
   }
   function priLabel(p){
@@ -681,10 +613,10 @@
   function matchesQuery(t){
     var q = normSearch(query);
     if(!q) return true;
-    var parts = [t.t, t.person || "", t.s || "", priLabel(t.p)];
-    if(t.st === "wait") parts.push(ST_WAITING, "متابعة");
+    var parts = [t.t, priLabel(t.p)];
+    if(t.st === "wait") parts.push("متابعة");
     else if(t.st === "done") parts.push("خلصت", "خلص خالص");
-    else parts.push(ST_WORKING);
+    else parts.push("مفتوح");
     var hist = t.hist || [];
     for(var i=0;i<hist.length;i++) parts.push(hist[i].text);
     var hay = normSearch(parts.join(" "));
@@ -693,22 +625,6 @@
       if(tokens[k] && hay.indexOf(tokens[k]) === -1) return false;
     }
     return true;
-  }
-  function paintPeople(){
-    var dl = $("personList");
-    if(!dl) return;
-    var seen = {}, names = [];
-    for(var i=0;i<tasks.length;i++){
-      var name = cleanText(tasks[i].person, 60);
-      if(name && !seen[name]){ seen[name] = 1; names.push(name); }
-    }
-    names.sort();
-    dl.textContent = "";
-    for(var k=0;k<names.length;k++){
-      var o = document.createElement("option");
-      o.value = names[k];
-      dl.appendChild(o);
-    }
   }
 
   /* ---------- dates ---------- */
@@ -770,10 +686,7 @@
     }
     var due = t.due || t.fu || null;
     if(st === "wait" && !due) st = "open";
-    var s = typeof t.s === "string" ? cleanText(t.s, 24) : "";
-    if(st === "wait" && (!s || s === ST_WORKING)) s = ST_WAITING;
-    else if(st === "done" && s === ST_WAITING) s = "";
-    else if(st === "open" && s === ST_WAITING) s = ST_WORKING;
+    /* الملفات القديمة ممكن يكون فيها status أو person: بنتجاهلهم وما بنغيّرش الملف. */
     return {
       id: String(t.id || uid()),
       t: t.t,
@@ -782,8 +695,6 @@
       st: st,
       due: st === "wait" ? String(due) : null,
       da: t.da ? Number(t.da) : null,
-      s: s,
-      person: cleanText(t.person, 60),
       hist: normHist(t.hist)
     };
   }
@@ -805,7 +716,7 @@
   }
   function hasFile(){ return FS.state === "linked" || FS.state === "error"; }
   function filePayload(){
-    return { app:"mahami", v:6, savedAt:lastSaved || Date.now(), tasks:tasks, statuses:statuses };
+    return { app:"mahami", v:7, savedAt:lastSaved || Date.now(), tasks:tasks };
   }
   function stamp(ms){
     var d = new Date(ms || Date.now()), h = d.getHours(), m = d.getMinutes();
@@ -883,19 +794,15 @@
     });
   }
   function applyData(o){
-    var snap = { tasks:tasks, statuses:statuses };
-    var list = Array.isArray(o.statuses) ? o.statuses.filter(function(x){ return typeof x === "string" && x.trim(); }) : null;
-    if(list && list.length) statuses = list.slice();
+    /* الحقول القديمة (status، statuses، person) بتتجاهل هنا. الملف ما بيتغيّرش لوحده. */
     tasks = o.tasks.map(function(t){ return norm(t); }).filter(Boolean);
     lastSaved = Number(o.savedAt) || Date.now();
-    render(); paintSettings();
-    return snap;
+    render(); paintFs();
   }
   function clearData(){
     tasks = [];
-    statuses = DEFAULT_STATUSES.slice();
     lastSaved = 0;
-    render(); paintSettings();
+    render(); paintFs();
   }
   function fsStartup(){
     paintFs();
@@ -949,6 +856,9 @@
   function setBar(show, parts, btnLabel, warn){
     var bar = $("oBar"), txt = $("oBarTxt"), btn = $("oBarBtn");
     bar.hidden = !show;
+    /* سطر حالة الملف بيظهر في مكان واحد بس: فوق الأقسام. */
+    var note = $("fsNote");
+    if(note) note.hidden = !!show;
     bar.classList.toggle("warn", !!warn);
     if(!show) return;
     txt.textContent = "";
@@ -1023,7 +933,7 @@
       note.textContent = "مربوط: " + FS.name + (FS.last ? " · آخر حفظ " + stamp(FS.last) : "");
       setBar(true, ["اتحمّل من ", {b:FS.name}, FS.last ? " · آخر حفظ " + stamp(FS.last) : ""], "", false);
     } else {
-      note.textContent = "مربوط: " + FS.name + (FS.last ? " · آخر كتابة " + stamp(FS.last) : " · مستني أول تعديل");
+      note.textContent = "مربوط: " + FS.name + (FS.last ? " · آخر كتابة " + stamp(FS.last) : " · لسه مفيش كتابة");
       setBar(true, ["بياناتك في ", {b:FS.name}, FS.last ? " · آخر كتابة " + stamp(FS.last) : ""], "", false);
     }
   }
@@ -1066,15 +976,11 @@
       FS.state = "linked";
       FS.loadedAt = Date.now();
       FS.reason = "";
-      var snap = applyData(r.o);
+      applyData(r.o);
       FS.last = Number(r.o.savedAt) || 0;
       paintFs();
       idbDo("readwrite", function(st){ return st.put(r.h, "handle"); }).catch(function(){});
-      showToast("اتحمّل من " + FS.name, function(){
-        tasks = snap.tasks;
-        statuses = snap.statuses;
-        save(); render(); paintSettings();
-      });
+      showToast("اتحمّل من " + FS.name);
       return fsPermission().then(function(granted){
         if(!granted){ FS.state = "error"; FS.reason = "permission"; paintFs(); }
       });
@@ -1090,7 +996,7 @@
       suggestedName: "tasks.json",
       types: [{ description:"JSON", accept:{ "application/json":[".json"] } }]
     }).then(function(h){
-      var payload = { app:"mahami", v:6, savedAt: Date.now(), tasks:[], statuses:DEFAULT_STATUSES.slice() };
+      var payload = { app:"mahami", v:7, savedAt: Date.now(), tasks:[] };
       return h.createWritable().then(function(w){
         return Promise.resolve(w.write(JSON.stringify(payload, null, 1)))
           .then(function(){ return w.close(); });
@@ -1138,19 +1044,6 @@
     });
   }
 
-  /* ---------- calendar ---------- */
-  function tz(){
-    try{ return Intl.DateTimeFormat().resolvedOptions().timeZone || "Africa/Cairo"; }catch(e){ return "Africa/Cairo"; }
-  }
-  function calTitle(t){ return "متابعة: " + t.t; }
-  function gcalUrl(text, due){
-    var d = String(due).replace(/-/g, "");
-    return "https://calendar.google.com/calendar/render?action=TEMPLATE"
-      + "&text=" + encodeURIComponent("متابعة: " + text)
-      + "&dates=" + d + "T090000/" + d + "T093000"
-      + "&ctz=" + encodeURIComponent("Africa/Cairo")
-      + "&details=" + encodeURIComponent("تذكير متابعة من تطبيق مهامي");
-  }
   /* ---------- helpers ---------- */
   function daysWord(n){
     if(n === 1) return "يوم";
@@ -1175,78 +1068,8 @@
     return txt;
   }
 
-  /* ---------- status ---------- */
-  function setStatus(id, name){
-    var t = find(id);
-    if(!t) return false;
-    name = cleanText(name, 24);
-    if(name === ST_WAITING && t.st !== "wait"){
-      /* «مستني رد» معناها متابعة بتاريخ، فاسأل بعد كام يوم بدل حالتين متناقضتين.
-         لو لغى السؤال، الحالة ترجع زي ما كانت. */
-      askPrevStatus = t.s;
-      t.s = ST_WAITING;
-      save();
-      render();
-      closeStatus();
-      openAsk(id, true);
-      return true;
-    }
-    if(name === ST_WORKING && t.st !== "open"){
-      t.st = "open";
-      t.due = null;
-      t.da = null;
-    }
-    t.s = name;
-    save();
-    render();
-    return false;
-  }
-  function openStatus(id){
-    var t = find(id);
-    if(!t) return;
-    stId = id;
-    $("stTask").textContent = t.t;
-    $("stCustom").value = "";
-    paintStatusOpts();
-    hideToast();
-    $("back").classList.add("on");
-    $("stSheet").classList.add("on");
-    document.body.classList.add("locked");
-  }
-  function closeStatus(){
-    $("back").classList.remove("on");
-    $("stSheet").classList.remove("on");
-    document.body.classList.remove("locked");
-    stId = null;
-  }
-  function paintStatusOpts(){
-    var t = find(stId);
-    var cur = t ? t.s : "";
-    var box = $("stOpts");
-    box.textContent = "";
-    var opts = statuses.slice();
-    if(cur && opts.indexOf(cur) === -1) opts.push(cur);
-    for(var i=0;i<opts.length;i++){
-      (function(name){
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "stopt" + (name === cur ? " on" : "");
-        b.textContent = name;
-        b.addEventListener("click", function(){ if(!setStatus(stId, name)) paintStatusOpts(); });
-        box.appendChild(b);
-      })(opts[i]);
-    }
-    var none = document.createElement("button");
-    none.type = "button";
-    none.className = "stopt" + (cur ? "" : " on");
-    none.textContent = "بدون حالة";
-    none.addEventListener("click", function(){ if(!setStatus(stId, "")) paintStatusOpts(); });
-    box.appendChild(none);
-  }
-
   /* ---------- settings ---------- */
   function openSettings(){
-    paintSettings();
     paintFs();
     hideToast();
     $("back").classList.add("on");
@@ -1258,93 +1081,9 @@
     $("setSheet").classList.remove("on");
     document.body.classList.remove("locked");
   }
-  function moveBtn(label, path, disabled, fn){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "sbtn";
-    b.disabled = disabled;
-    b.setAttribute("aria-label", label);
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + path + '"/></svg>';
-    b.addEventListener("click", fn);
-    return b;
-  }
-  function paintStList(){
-    var dl = $("stList");
-    if(!dl) return;
-    dl.textContent = "";
-    for(var i=0;i<statuses.length;i++){
-      var o = document.createElement("option");
-      o.value = statuses[i];
-      dl.appendChild(o);
-    }
-  }
-  function paintSettings(){
-    paintStList();
-    var box = $("setList");
-    box.textContent = "";
-    for(var i=0;i<statuses.length;i++){
-      (function(idx){
-        var row = document.createElement("div");
-        row.className = "set-row";
-        var inp = document.createElement("input");
-        inp.type = "text";
-        inp.value = statuses[idx];
-        inp.maxLength = 24;
-        inp.setAttribute("aria-label", "اسم الحالة");
-        inp.addEventListener("change", function(){ renameStatus(idx, inp.value); });
-        row.appendChild(inp);
-        row.appendChild(moveBtn("اطلع", "M6 14l6-6 6 6", idx === 0, function(){ moveStatus(idx, -1); }));
-        row.appendChild(moveBtn("انزل", "M6 10l6 6 6-6", idx === statuses.length - 1, function(){ moveStatus(idx, 1); }));
-        row.appendChild(moveBtn("امسح", "M5 7h14M9 7V5h6v2M7 7l1 12h8l1-12", false, function(){ delStatus(idx); }));
-        box.appendChild(row);
-      })(i);
-    }
-    if(!statuses.length){
-      var empty = document.createElement("div");
-      empty.className = "set-note";
-      empty.textContent = "مفيش حالات. أضف واحدة من تحت.";
-      box.appendChild(empty);
-    }
-  }
-  function renameStatus(i, val){
-    var v = String(val).replace(/\s+/g, " ").trim();
-    if(!v || v.length > 24){ paintSettings(); return; }
-    var old = statuses[i];
-    if(v === old){ paintSettings(); return; }
-    statuses[i] = v;
-    for(var k=0;k<tasks.length;k++){ if(tasks[k].s === old) tasks[k].s = v; }
-    save();
-    render();
-    paintSettings();
-  }
-  function moveStatus(i, dir){
-    var j = i + dir;
-    if(j < 0 || j >= statuses.length) return;
-    var tmp = statuses[i];
-    statuses[i] = statuses[j];
-    statuses[j] = tmp;
-    save();
-    paintSettings();
-  }
-  function delStatus(i){
-    statuses.splice(i, 1);
-    save();
-    paintSettings();
-  }
-  function addStatus(){
-    var inp = $("newStatus");
-    var v = inp.value.replace(/\s+/g, " ").trim();
-    if(!v){ inp.focus(); return; }
-    if(v.length > 24) v = v.slice(0, 24);
-    if(statuses.indexOf(v) === -1) statuses.push(v);
-    inp.value = "";
-    save();
-    paintSettings();
-  }
   function closeTop(){
     if($("confirm").classList.contains("on")) return closeConfirm();
-    if(askId) return closeAsk(true);
-    if(stId) return closeStatus();
+    if(askId) return closeAsk();
     if($("setSheet").classList.contains("on")) return closeSettings();
     if(editId) return closeSheet();
   }
@@ -1376,7 +1115,7 @@
     var chk = document.createElement("button");
     chk.type = "button";
     chk.className = "chk";
-    chk.setAttribute("aria-label", t.st === "done" ? "رجّعه مفتوح" : (t.st === "wait" ? "خلص خالص" : "علّم إنه خلص"));
+    chk.setAttribute("aria-label", t.st === "done" ? "افتحه تاني" : (t.st === "wait" ? "خلص خالص" : "علّم إنه خلص"));
     chk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7"/></svg>';
     chk.addEventListener("click", function(){
       if(t.st === "done") reopen(t.id);
@@ -1391,16 +1130,6 @@
 
     var meta = document.createElement("span");
     meta.className = "meta";
-    var pr = cellEl("pri" + (t.p === 1 ? " one" : ""), 1, t.p, t.p + " · " + priLabel(t.p), t.id);
-    pr.setAttribute("aria-label", "الأولوية " + t.p + "، " + priLabel(t.p));
-    pr.addEventListener("click", function(){ pr.focus(); openSheet(t.id); });
-    meta.appendChild(pr);
-    if(t.person){
-      var fw = document.createElement("span");
-      fw.className = "fact who";
-      fw.textContent = (t.st === "wait" ? "مستني: " : "مع: ") + t.person;
-      meta.appendChild(fw);
-    }
     if(t.st === "wait"){
       var f1 = document.createElement("span");
       f1.className = "fact " + (isDue ? "due" : "fu");
@@ -1422,14 +1151,13 @@
     body.appendChild(tt);
     body.appendChild(meta);
 
-    var stBtn = cellEl("st" + (t.s ? " has" : ""), 2, t.s, t.s || "بدون حالة", t.id);
-    stBtn.setAttribute("role", "button");
-    stBtn.setAttribute("aria-label", "حالة التاسك: " + (t.s || "بدون حالة"));
-    stBtn.addEventListener("click", function(){ stBtn.focus(); openStatus(t.id); });
+    var pr = cellEl("pri pri-cell" + (t.p === 1 ? " one" : ""), 1, t.p, t.p + " · " + priLabel(t.p), t.id);
+    pr.setAttribute("aria-label", "الأولوية " + t.p + "، " + priLabel(t.p));
+    pr.addEventListener("click", function(){ pr.focus(); openSheet(t.id); });
 
     el.appendChild(chk);
     el.appendChild(body);
-    el.appendChild(stBtn);
+    el.appendChild(pr);
     return el;
   }
 
@@ -1443,24 +1171,16 @@
     var tt = cellEl("t ph", 0, "", "اسم التاسك…", null);
     var meta = document.createElement("span");
     meta.className = "meta";
-    var pr = cellEl("pri" + (draft.p === 1 ? " one" : ""), 1, draft.p, draft.p + " · " + priLabel(draft.p), null);
-    meta.appendChild(pr);
-    if(draft.person){
-      var fw = document.createElement("span");
-      fw.className = "fact who";
-      fw.textContent = "مع: " + draft.person;
-      meta.appendChild(fw);
-    }
     var hint = document.createElement("span");
     hint.className = "fact";
     hint.textContent = "سطر جديد · اكتب الاسم واضغط Enter";
     meta.appendChild(hint);
     body.appendChild(tt);
     body.appendChild(meta);
-    var st = cellEl("st" + (draft.s ? " has" : ""), 2, draft.s, draft.s || "بدون حالة", null);
+    var pr = cellEl("pri pri-cell" + (draft.p === 1 ? " one" : ""), 1, draft.p, draft.p + " · " + priLabel(draft.p), null);
     el.appendChild(ghost);
     el.appendChild(body);
-    el.appendChild(st);
+    el.appendChild(pr);
     return el;
   }
 
@@ -1556,7 +1276,6 @@
     var oc = $("openCount");
     if(open.length){ oc.hidden = false; oc.textContent = String(open.length); }
     else { oc.hidden = true; oc.textContent = ""; }
-    paintPeople();
   }
 
   /* ---------- cells: keyboard flow ---------- */
@@ -1580,7 +1299,7 @@
     return false;
   }
   function newDraft(returnCol){
-    draft = { p: pick, s: ST_WORKING, person: cleanText($("newPerson").value, 60), returnCol: returnCol || 0 };
+    draft = { p: pick, returnCol: returnCol || 0 };
     render();
     focusCell(null, 0);
   }
@@ -1592,8 +1311,8 @@
     var list = allCells(), i = list.indexOf(el);
     if(i < 0) return;
     var k = e.key;
-    if(k === "ArrowDown"){ e.preventDefault(); focusAt(i + 3); }
-    else if(k === "ArrowUp"){ e.preventDefault(); focusAt(i - 3); }
+    if(k === "ArrowDown"){ e.preventDefault(); focusAt(i + 2); }
+    else if(k === "ArrowUp"){ e.preventDefault(); focusAt(i - 2); }
     else if(k === "ArrowLeft"){ e.preventDefault(); focusAt(i + 1); }
     else if(k === "ArrowRight"){ e.preventDefault(); focusAt(i - 1); }
     else if(k === "Tab"){ e.preventDefault(); focusAt(e.shiftKey ? i - 1 : i + 1); }
@@ -1610,7 +1329,6 @@
     inp.type = "text";
     inp.className = "cell-in" + (col === 1 ? " cell-num" : "");
     if(col === 1) inp.setAttribute("inputmode", "numeric");
-    if(col === 2) inp.setAttribute("list", "stList");
     inp.value = typed == null ? raw : typed;
     cell.setAttribute("data-editing", "1");
     cell.classList.add("editing");
@@ -1650,47 +1368,37 @@
     var isDraft = cell.getAttribute("data-draft") === "1";
     var list = allCells();
     var flat = list.indexOf(cell);
-    var rowIdx = flat < 0 ? 0 : Math.floor(flat / 3);
-    var rows = Math.ceil(list.length / 3);
+    var rowIdx = flat < 0 ? 0 : Math.floor(flat / 2);
+    var rows = Math.ceil(list.length / 2);
     var last = rowIdx === rows - 1;
     var v = cleanCellText(val);
 
     if(isDraft){
-      if(!draft) draft = { p: pick, s: ST_WORKING, person: "", returnCol: 0 };
+      if(!draft) draft = { p: pick, returnCol: 0 };
       if(col === 0){
         if(!v){ render(); focusCell(null, 0); return; }
         var ret = draft.returnCol || 0;
         var nid = uid();
-        var wantWait = draft.s === ST_WAITING;
-        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null,
-          s: wantWait ? ST_WORKING : draft.s, person: draft.person || "", hist: [] });
-        if(draft.person && cleanText($("newPerson").value, 60) === draft.person) $("newPerson").value = "";
+        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null, hist: [] });
         draft = null;
         save(); render();
-        if(wantWait){ setStatus(nid, ST_WAITING); return; }
         if(move === "down"){ newDraft(ret); return; }
         focusCell(nid, ret);
         return;
       }
       if(col === 1){ draft.p = clampP(v); render(); focusCell(null, 1); return; }
-      draft.s = v.slice(0, 24);
-      render(); focusCell(null, 2);
       return;
     }
 
     var t = find(id);
     if(!t){ render(); return; }
-    if(col === 2){
-      if(setStatus(id, v.slice(0, 24))) return; /* اتفتح سؤال المتابعة */
-    } else {
-      if(col === 0){ if(v) t.t = v; }
-      else if(col === 1){ t.p = clampP(v); }
-      save(); render();
-    }
+    if(col === 0){ if(v) t.t = v; }
+    else if(col === 1){ t.p = clampP(v); }
+    save(); render();
     if(move === "down"){
       if(last){ newDraft(col); return; }
-      focusAt(flat + 3);
-    } else if(move === "up"){ focusAt(flat - 3); }
+      focusAt(flat + 2);
+    } else if(move === "up"){ focusAt(flat - 2); }
     else if(move === "next"){ focusAt(flat + 1); }
     else if(move === "prev"){ focusAt(flat - 1); }
     else if(move === "blur"){ /* leave focus wherever the tap went */ }
@@ -1711,11 +1419,9 @@
     pick = clampP($("newPri").value);
     $("newPri").value = pick;
     paintPriLabels();
-    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null,
-      s:ST_WORKING, person:cleanText($("newPerson").value, 60), hist:[]});
+    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, hist:[]});
     save();
     inp.value = "";
-    $("newPerson").value = "";
     render();
     inp.focus();
   }
@@ -1728,53 +1434,25 @@
   }
   function askDays(){ return clampD($("askDays").value); }
   function syncAsk(){
-    var d = askDays(), due = addDaysISO(d), t = find(askId);
+    var d = askDays(), due = addDaysISO(d);
     $("askDays").value = d;
-    $("askDateText").textContent = weekdayDate(due) + " · " + relDay(d);
-    $("askGo").textContent = "متابعة بعد " + daysWord(d);
-    if(t) $("askCal").href = gcalUrl(t.t, due);
+    $("askDateText").textContent = "المتابعة: " + weekdayDate(due) + " · " + relDay(d);
   }
-  function paintAskChips(){
-    var box = $("askChips");
-    var cur = cleanText($("askStep").value, 140);
-    box.textContent = "";
-    for(var i=0;i<STEP_CHIPS.length;i++){
-      (function(name){
-        var b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip" + (name === cur ? " on" : "");
-        b.textContent = name;
-        b.addEventListener("click", function(){
-          $("askStep").value = name;
-          paintAskChips();
-        });
-        box.appendChild(b);
-      })(STEP_CHIPS[i]);
-    }
-  }
-  function openAsk(id, fromStatus){
+  function openAsk(id){
     var t = find(id);
     if(!t) return;
-    if(!fromStatus) askPrevStatus = null;
     askId = id;
     var again = t.st === "wait";
     $("askQ").textContent = again ? "محتاج تتابعه تاني؟" : "محتاج تتابعه بعد كده؟";
-    $("askTask").textContent = t.t + (t.person ? " · " + t.person : "");
+    $("askTask").textContent = t.t;
     $("askDays").value = 1;
-    $("askStep").value = "";
-    paintAskChips();
     syncAsk();
     hideToast();
     $("back").classList.add("on");
     $("askSheet").classList.add("on");
     document.body.classList.add("locked");
   }
-  function closeAsk(restore){
-    if(restore && askPrevStatus !== null){
-      var t = find(askId);
-      if(t && t.st !== "wait"){ t.s = askPrevStatus; save(); render(); }
-    }
-    askPrevStatus = null;
+  function closeAsk(){
     $("back").classList.remove("on");
     $("askSheet").classList.remove("on");
     document.body.classList.remove("locked");
@@ -1784,27 +1462,23 @@
     var t = find(askId);
     if(!t) return;
     var d = askDays(), due = addDaysISO(d), again = t.st === "wait";
-    addHistory(t, $("askStep").value);
     t.st = "wait";
     t.due = due;
     t.da = null;
-    t.s = ST_WAITING;
     save();
     var lbl = dueLabel(due);
-    closeAsk(false);
+    closeAsk();
     render();
-    showToast(again ? ("المتابعة بقت " + lbl) : ("هيظهر في المتابعة " + lbl), null);
+    showToast(again ? ("المتابعة بقت " + lbl) : ("هيظهر في المتابعة " + lbl));
   }
   function askClose(){
     var t = find(askId);
     if(!t) return;
-    addHistory(t, $("askStep").value);
     t.st = "done";
     t.da = Date.now();
     t.due = null;
-    if(t.s === ST_WAITING) t.s = "";
     save();
-    closeAsk(false);
+    closeAsk();
     render();
   }
   function reopen(id){
@@ -1813,26 +1487,21 @@
     t.st = "open";
     t.da = null;
     t.due = null;
-    t.s = ST_WORKING;
     save();
     render();
   }
 
-  function showToast(msg, undoFn){
-    undo = undoFn || null;
+  function showToast(msg){
     $("toastMsg").textContent = msg;
-    $("toastUndo").hidden = !undo;
     $("toast").classList.add("on");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){
       $("toast").classList.remove("on");
-      undo = null;
     }, 6000);
   }
   function hideToast(){
     clearTimeout(toastTimer);
     $("toast").classList.remove("on");
-    undo = null;
   }
 
   function delTask(id){
@@ -1841,12 +1510,7 @@
     tasks.splice(idx, 1);
     save();
     render();
-    showToast("اتمسح: " + (t.t.length > 26 ? t.t.slice(0,26) + "…" : t.t), function(){
-      tasks.splice(idx, 0, t);
-      save();
-      render();
-      hideToast();
-    });
+    showToast("اتمسح: " + (t.t.length > 26 ? t.t.slice(0,26) + "…" : t.t));
   }
 
   function askClearDone(){
@@ -1865,12 +1529,7 @@
     tasks = tasks.filter(function(t){ return t.st !== "done"; });
     save();
     render();
-    showToast("اتمسح " + removed.length + " تاسك", function(){
-      tasks = tasks.concat(removed);
-      save();
-      render();
-      hideToast();
-    });
+    showToast("اتمسح " + removed.length + " تاسك");
   }
 
   /* ---------- confirm ---------- */
@@ -1950,7 +1609,6 @@
     editId = id;
     editHist = normHist(t.hist);
     $("edText").value = t.t;
-    $("edPerson").value = t.person || "";
     $("edPri").value = t.p;
     $("edStep").value = "";
     paintPriLabels();
@@ -1987,7 +1645,6 @@
       if(editHist.length > 100) editHist = editHist.slice(-100);
     }
     t.t = v;
-    t.person = cleanText($("edPerson").value, 60);
     t.p = clampP($("edPri").value);
     t.hist = editHist.slice();
     if(t.st === "wait" && $("edDue").value){ t.due = $("edDue").value; }
@@ -2014,10 +1671,6 @@
   $("newTask").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); add(); }
   });
-  $("newPerson").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); add(); }
-  });
-
   $("search").addEventListener("input", function(){
     query = this.value;
     render();
@@ -2043,14 +1696,13 @@
   $("edCancel").addEventListener("click", closeSheet);
   $("edSave").addEventListener("click", saveEdit);
   $("edDel").addEventListener("click", function(){
-    var id = editId;
+    var id = editId, t = find(id);
+    if(!t) return;
+    var name = t.t.length > 40 ? t.t.slice(0, 40) + "…" : t.t;
     closeSheet();
-    delTask(id);
+    confirmBox("امسح التاسك؟", "«" + name + "» هيتم مسحه نهائي.", "امسح", function(){ delTask(id); });
   });
   $("edText").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); saveEdit(); }
-  });
-  $("edPerson").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); saveEdit(); }
   });
   $("edStepAdd").addEventListener("click", addEditStep);
@@ -2062,10 +1714,8 @@
   $("askPlus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() + 1); syncAsk(); });
   $("askDays").addEventListener("input", syncAsk);
   $("askDays").addEventListener("change", function(){ this.value = clampD(this.value); syncAsk(); });
-  $("askStep").addEventListener("input", paintAskChips);
   $("askGo").addEventListener("click", askGo);
   $("askDone").addEventListener("click", askClose);
-  $("askCancel").addEventListener("click", function(){ closeAsk(true); });
   $("gear").addEventListener("click", openSettings);
   $("expBtn").addEventListener("click", doExport);
   $("openBtn").addEventListener("click", doOpen);
@@ -2079,30 +1729,10 @@
   $("fsUnlink").addEventListener("click", doUnlink);
   $("fsAllow").addEventListener("click", doAllow);
   $("setClose").addEventListener("click", closeSettings);
-  $("addStatus").addEventListener("click", addStatus);
-  $("newStatus").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); addStatus(); }
-  });
-  $("stClose").addEventListener("click", closeStatus);
-  $("stSave").addEventListener("click", function(){
-    var v = $("stCustom").value.replace(/\s+/g, " ").trim();
-    if(!v){ $("stCustom").focus(); return; }
-    if(v.length > 24) v = v.slice(0, 24);
-    var openedAsk = setStatus(stId, v);
-    $("stCustom").value = "";
-    if(!openedAsk) paintStatusOpts();
-  });
-  $("stCustom").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); $("stSave").click(); }
-  });
 
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
     closeTop();
-  });
-
-  $("toastUndo").addEventListener("click", function(){
-    if(undo) undo();
   });
 
   $("fab").addEventListener("click", function(){
@@ -2123,12 +1753,11 @@
   $("newPri").value = pick;
   paintPriLabels();
   render();
-  paintStList();
   onScroll();
   fsStartup();
 
   /* hooks for automated checks only */
-  window.__mahami = {gcalUrl:gcalUrl, tasks:function(){ return tasks; }, statuses:function(){ return statuses; },
+  window.__mahami = {tasks:function(){ return tasks; },
     payload:filePayload, normSearch:normSearch, priLabel:priLabel,
     fs:function(){ return {state:FS.state, name:FS.name, last:FS.last, loadedAt:FS.loadedAt, reason:FS.reason, supported:fsApi()}; },
     savedAt:function(){ return lastSaved; },
