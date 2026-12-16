@@ -390,7 +390,7 @@
     <div class="c-row" id="newPriHost">
       <button type="button" class="add" id="addBtn">ضيف</button>
     </div>
-    <div class="c-hint">الأولوية من ١ لـ ٧، والأصغر أهم: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة.</div>
+    <div class="c-hint">الأولوية من ١ لـ ٥، والأصغر أهم: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة، ٥ منخفضة جدًا.</div>
   </section>
 
   <section class="card search" role="search">
@@ -542,7 +542,7 @@
   /* ---------- الأولوية: قاعدة واحدة، تسمية واحدة، عدّاد واحد، شيب واحد ----------
      كل مكان بيعدّل الأولوية بيستخدم priCounter، وكل مكان بيعرضها بيستخدم priChip.
      الحد الأدنى والأقصى والتسمية مكتوبين هنا بس. */
-  var PRI_MIN = 1, PRI_MAX = 7;
+  var PRI_MIN = 1, PRI_MAX = 5;
   function clampP(v){
     var n = parseInt(v, 10);
     if(!isFinite(n) || n < PRI_MIN) n = PRI_MIN;
