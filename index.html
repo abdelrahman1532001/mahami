@@ -173,6 +173,25 @@
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
   .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
+  .strip{display:flex; align-items:center; gap:8px; flex-basis:100%; margin-top:7px; flex-wrap:nowrap}
+  .strip .fact.last{flex:1 1 auto; min-width:0}
+  .step-add{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700;
+    line-height:1.2; padding:4px 9px 4px 8px; border:1px solid var(--brd); border-radius:999px;
+    background:var(--soft); color:var(--accent); cursor:pointer}
+  .step-add i{font-style:normal; font-size:13px; font-weight:700; line-height:1}
+  .step-add:active{transform:scale(.96)}
+  .task.is-stepping{flex-wrap:wrap}
+  .task.is-stepping .body{flex-basis:0}
+  .step-edit{display:flex; align-items:center; gap:6px; flex:1 1 100%; margin-top:10px; flex-wrap:nowrap}
+  .step-edit input{flex:1 1 0; min-width:0; height:33px; font-size:12.5px; line-height:1.4;
+    padding:0 10px; border-radius:10px; border:1px solid var(--accent); background:var(--bg);
+    color:var(--ink); -webkit-appearance:none; appearance:none}
+  .step-edit input:focus{outline:none; box-shadow:0 0 0 3px var(--soft)}
+  .step-edit button{flex:0 0 auto; height:33px; font-size:11.5px; font-weight:700; padding:0 11px;
+    border-radius:10px; cursor:pointer}
+  .step-ok{border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink)}
+  .step-no{border:1px solid var(--brd); background:transparent; color:var(--ink2)}
+  .step-edit button:active{transform:scale(.97)}
   .pri{min-width:24px; text-align:center; font-size:11.5px; font-weight:700; border-radius:8px;
     padding:3px 7px; white-space:nowrap; color:var(--accent); background:var(--soft);
     font-variant-numeric:tabular-nums}
@@ -556,6 +575,7 @@
   var editId = null;
   var menuId = null;
   var editHist = [];
+  var stepOpenId = null;
   var askId = null;
   var confirmFn = null;
   var toastTimer = null;
@@ -1195,7 +1215,7 @@
     el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     el.addEventListener("pointerdown", function(e){
       if(e.pointerType === "mouse" && e.button !== 0) return;
-      if(e.target && e.target.closest && e.target.closest(".chk")) return;
+      if(e.target && e.target.closest && e.target.closest(".chk, .step-add, .step-edit")) return;
       if(menuId || editId || askId || $("confirm").classList.contains("on")) return;
       lpClear();
       lpX = e.clientX; lpY = e.clientY;
@@ -1229,6 +1249,73 @@
     c.textContent = text;
     c.addEventListener("keydown", onCellKey);
     return c;
+  }
+
+  /* ---------- خطوة جديدة من الكارت نفسه ----------
+     بتتحفظ في نفس مكان سجل المتابعة (t.hist)، فالكارت وشيت التعديل بيكتبوا في نفس الحاجة. */
+  function stepStrip(t){
+    if(stepOpenId === t.id) return null;
+    var strip = document.createElement("div");
+    strip.className = "strip";
+    var step = lastStep(t);
+    if(step){
+      var fl = document.createElement("span");
+      fl.className = "fact last";
+      fl.textContent = "آخر خطوة: " + step.text + " · " + relTimeLabel(step.at);
+      strip.appendChild(fl);
+    }
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "step-add";
+    b.setAttribute("aria-label", "ضيف خطوة للتاسك: " + t.t);
+    b.innerHTML = '<i aria-hidden="true">+</i><span>خطوة</span>';
+    b.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      stepOpenId = t.id;
+      render();
+    });
+    strip.appendChild(b);
+    return strip;
+  }
+  function stepEditor(t){
+    var box = document.createElement("div");
+    box.className = "step-edit";
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.className = "step-in";
+    inp.maxLength = 140;
+    inp.autocomplete = "off";
+    inp.setAttribute("placeholder", "خطوة جديدة…");
+    inp.setAttribute("aria-label", "خطوة جديدة للتاسك: " + t.t);
+    var ok = document.createElement("button");
+    ok.type = "button"; ok.className = "step-ok"; ok.textContent = "حفظ";
+    var no = document.createElement("button");
+    no.type = "button"; no.className = "step-no"; no.textContent = "إلغاء";
+    function closeIt(){
+      stepOpenId = null;
+      render();
+    }
+    function commit(){
+      if(addHistory(t, inp.value)){
+        save();
+        stepOpenId = null;
+        render();
+        return;
+      }
+      inp.focus();
+    }
+    ok.addEventListener("click", commit);
+    no.addEventListener("click", closeIt);
+    inp.addEventListener("keydown", function(e){
+      if(e.key === "Enter"){ e.preventDefault(); commit(); return; }
+      if(e.key === "Escape"){ e.preventDefault(); closeIt(); return; }
+      e.stopPropagation();
+    });
+    box.appendChild(inp);
+    box.appendChild(ok);
+    box.appendChild(no);
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 0);
+    return box;
   }
 
   function row(t){
@@ -1267,22 +1354,20 @@
     f2.className = "fact";
     f2.textContent = createdLabel(t.c);
     meta.appendChild(f2);
-    var step = lastStep(t);
-    if(step){
-      var fl = document.createElement("span");
-      fl.className = "fact last";
-      fl.textContent = "آخر خطوة: " + step.text + " · " + relTimeLabel(step.at);
-      meta.appendChild(fl);
-    }
-
     body.appendChild(tt);
     body.appendChild(meta);
+    var strip = stepStrip(t);
+    if(strip) body.appendChild(strip);
 
     var pr = priChip(t.p, t.id);
 
     el.appendChild(chk);
     el.appendChild(body);
     el.appendChild(pr);
+    if(stepOpenId === t.id){
+      el.classList.add("is-stepping");
+      el.appendChild(stepEditor(t));
+    }
     wireLongPress(el, t);
     return el;
   }
