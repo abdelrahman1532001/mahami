@@ -183,6 +183,12 @@
     cursor:pointer; display:grid; place-items:center; font-variant-numeric:tabular-nums}
   .fu-b:active{transform:scale(.94)}
   .fu-b[disabled]{opacity:.32; cursor:default}
+  /* سطر المتابعة: الشيب + زرار «متابعة» اللي بينقل التاسك للمتابعات */
+  .fu-row{display:flex; align-items:center; gap:6px; margin-top:7px; flex-wrap:wrap; row-gap:6px}
+  .fu-go{flex:0 0 auto; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
+    line-height:1.2; padding:5px 11px; border:1px solid var(--accent); border-radius:999px;
+    background:var(--accent); color:var(--accent-ink); cursor:pointer}
+  .fu-go:active{transform:scale(.96)}
   .strip{display:flex; align-items:center; gap:6px; flex-basis:100%; margin-top:7px;
     flex-wrap:wrap; row-gap:6px}
   .strip .fact.last{flex:1 1 100%; min-width:0}
@@ -257,16 +263,6 @@
   .sh-h{font-size:14.5px; font-weight:700; margin:0 2px 12px}
   .ask-t{font-size:13.5px; font-weight:600; line-height:1.6; color:var(--ink);
     background:var(--soft); border-radius:12px; padding:10px 12px; margin-bottom:14px}
-  .ask-q{font-size:12.5px; color:var(--ink2); margin:0 2px 9px}
-  .ask-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:9px}
-  .ask-unit{font-size:12px; color:var(--muted); margin-inline-end:auto}
-  .ask-date{font-size:12px; color:var(--ink2); background:var(--soft); border-radius:11px;
-    padding:9px 11px; margin-bottom:2px; line-height:1.65}
-  .fu-box{border:1px solid var(--brd); border-radius:16px; background:var(--card);
-    padding:12px 12px 13px; margin-bottom:9px}
-  .fu-h{font-size:11.5px; color:var(--muted); margin:0 2px 8px}
-  .fu-box .ask-date{margin:0 0 10px}
-  .fu-box .btn{width:100%; display:block}
   .pri-cell{flex:0 0 auto; margin-top:1px; padding:5px 9px; font-size:12px; line-height:1.2}
   .gear{width:34px; height:34px; margin-inline-start:6px; padding:0; border:0; border-radius:10px;
     background:transparent; color:var(--ink2); display:grid; place-items:center; cursor:pointer}
@@ -517,30 +513,6 @@
   </div>
 </div>
 
-<!-- follow-up question -->
-<div class="sheet" id="askSheet" role="dialog" aria-modal="true" aria-labelledby="askTitle">
-  <div class="grip"></div>
-  <div class="sh-h" id="askTitle">خلصت التاسك ده؟</div>
-  <div class="ask-t" id="askTask"></div>
-  <div class="ask-q" id="askQ">محتاج تتابعه بعد كده؟</div>
-  <div class="fu-box">
-    <div class="fu-h">متابعة بعد</div>
-    <div class="ask-row">
-      <div class="pk">
-        <button type="button" class="stp" id="askMinus" aria-label="أيام أقل">−</button>
-        <input class="pk-in" id="askDays" type="number" inputmode="numeric" min="1" max="365" step="1" value="1" aria-label="عدد أيام المتابعة">
-        <button type="button" class="stp" id="askPlus" aria-label="أيام أكتر">+</button>
-      </div>
-      <span class="ask-unit">يوم</span>
-    </div>
-    <div class="ask-date" id="askDateText"></div>
-    <button type="button" class="btn pri" id="askGo">متابعة</button>
-  </div>
-  <div class="acts-btns">
-    <button type="button" class="btn gho wide" id="askDone">خلصت خلاص</button>
-  </div>
-</div>
-
 <!-- settings -->
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="grip"></div>
@@ -587,7 +559,6 @@
   var menuId = null;
   var histId = null;
   var stepOpenId = null;
-  var askId = null;
   var confirmFn = null;
   var toastTimer = null;
 
@@ -804,7 +775,8 @@
       st: st,
       due: st === "wait" ? String(due) : null,
       da: t.da ? Number(t.da) : null,
-      hist: normHist(t.hist)
+      hist: normHist(t.hist),
+      fud: clampFu(t.fud)
     };
   }
   function save(){
@@ -1194,7 +1166,6 @@
     if($("confirm").classList.contains("on")) return closeConfirm();
     if(menuId) return closeMenu();
     if(histId) return closeHist();
-    if(askId) return closeAsk();
     if($("setSheet").classList.contains("on")) return closeSettings();
     if(editId) return closeSheet();
   }
@@ -1227,8 +1198,8 @@
     el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     el.addEventListener("pointerdown", function(e){
       if(e.pointerType === "mouse" && e.button !== 0) return;
-      if(e.target && e.target.closest && e.target.closest(".chk, .step-add, .step-view, .step-edit, .fu-chip")) return;
-      if(menuId || editId || askId || $("confirm").classList.contains("on")) return;
+      if(e.target && e.target.closest && e.target.closest(".chk, .step-add, .step-view, .step-edit, .fu-row, .fu-chip, .fu-go")) return;
+      if(menuId || editId || $("confirm").classList.contains("on")) return;
       lpClear();
       lpX = e.clientX; lpY = e.clientY;
       lpTimer = setTimeout(function(){
@@ -1345,15 +1316,32 @@
     return box;
   }
 
-  /* ---------- شيب المتابعة على الكارت ----------
-     نفس فكرة عدّاد المتابعة، بس على الكارت: + و − بيغيّروا الأيام على طول ويحفظوا. */
+  /* ---------- المتابعة من على الكارت ----------
+     شيب «متابعة بعد X أيام» على كل تاسك مفتوح، + و − بيغيّروا العدد ويحفظوا،
+     وجنبه زرار «متابعة» بينقل التاسك لقسم المتابعات بالعدد ده.
+     التاسك اللي في المتابعة خلاص: نفس الشيب بيعدّل تاريخ المتابعة نفسه. */
+  function clampFu(v){
+    var n = parseInt(v, 10);
+    if(!isFinite(n) || n < 1) n = 1;
+    if(n > 365) n = 365;
+    return n;
+  }
+  function isFollowing(t){ return t.st === "wait" && !!t.due; }
+  function fuDays(t){
+    if(isFollowing(t)){
+      var d = daysUntil(t.due);
+      return d < 1 ? 1 : d;
+    }
+    return clampFu(t.fud);
+  }
   function fuChipLabel(d){
     if(d === 1) return "متابعة بكرة";
     if(d === 2) return "متابعة بعد يومين";
     return "متابعة بعد " + daysWord(d);
   }
   function fuChip(t){
-    var d = daysUntil(t.due);
+    var following = isFollowing(t);
+    var d = fuDays(t);
     var wrap = document.createElement("span");
     wrap.className = "fu-chip";
     var minus = document.createElement("button");
@@ -1364,7 +1352,7 @@
     if(d <= 1){ minus.disabled = true; minus.setAttribute("aria-disabled", "true"); }
     var lab = document.createElement("span");
     lab.className = "fu-lab";
-    lab.textContent = fuChipLabel(d);
+    lab.textContent = following ? fuChipLabel(d) : ("متابعة بعد " + daysWord(d));
     var plus = document.createElement("button");
     plus.type = "button";
     plus.className = "fu-b";
@@ -1372,15 +1360,16 @@
     plus.setAttribute("aria-label", "يوم أكتر للمتابعة");
     if(d >= 365){ plus.disabled = true; plus.setAttribute("aria-disabled", "true"); }
     function bump(n){
-      var cur = daysUntil(t.due);
+      var cur = fuDays(t);
       var next = cur + n;
       if(next < 1) next = 1;
       if(next > 365) next = 365;
       if(next === cur) return;
-      t.due = addDaysISO(next);
+      if(following) t.due = addDaysISO(next);
+      else t.fud = next;
       save();
       render();
-      showToast("المتابعة بقت " + dueLabel(t.due));
+      showToast(following ? ("المتابعة بقت " + dueLabel(t.due)) : ("المتابعة بعد " + daysWord(next)));
     }
     minus.addEventListener("click", function(ev){ ev.stopPropagation(); bump(-1); });
     plus.addEventListener("click", function(ev){ ev.stopPropagation(); bump(1); });
@@ -1388,6 +1377,31 @@
     wrap.appendChild(lab);
     wrap.appendChild(plus);
     return wrap;
+  }
+  function fuRow(t){
+    var rowEl = document.createElement("div");
+    rowEl.className = "fu-row";
+    rowEl.appendChild(fuChip(t));
+    if(t.st === "open"){
+      var go = document.createElement("button");
+      go.type = "button";
+      go.className = "fu-go";
+      go.textContent = "متابعة";
+      go.setAttribute("aria-label", "انقل التاسك للمتابعات بعد " + fuDays(t) + " يوم: " + t.t);
+      go.addEventListener("click", function(ev){ ev.stopPropagation(); startFollow(t.id); });
+      rowEl.appendChild(go);
+    }
+    return rowEl;
+  }
+  function startFollow(id){
+    var t = find(id);
+    if(!t) return;
+    t.st = "wait";
+    t.due = addDaysISO(clampFu(t.fud));
+    t.da = null;
+    save();
+    render();
+    showToast("هيظهر في المتابعة " + dueLabel(t.due));
   }
 
   function row(t){
@@ -1402,11 +1416,11 @@
     var chk = document.createElement("button");
     chk.type = "button";
     chk.className = "chk";
-    chk.setAttribute("aria-label", t.st === "done" ? "افتحه تاني" : (t.st === "wait" ? "خلص خالص" : "علّم إنه خلص"));
+    chk.setAttribute("aria-label", t.st === "done" ? "افتحه تاني" : "علّم إنه خلص");
     chk.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7"/></svg>';
     chk.addEventListener("click", function(){
       if(t.st === "done") reopen(t.id);
-      else openAsk(t.id);
+      else completeTask(t.id);
     });
 
     var body = document.createElement("div");
@@ -1416,15 +1430,11 @@
 
     var meta = document.createElement("span");
     meta.className = "meta";
-    if(t.st === "wait"){
-      if(isDue){
-        var f1 = document.createElement("span");
-        f1.className = "fact due";
-        f1.textContent = followLabel(t.due);
-        meta.appendChild(f1);
-      } else {
-        meta.appendChild(fuChip(t));
-      }
+    if(t.st === "wait" && isDue){
+      var f1 = document.createElement("span");
+      f1.className = "fact due";
+      f1.textContent = followLabel(t.due);
+      meta.appendChild(f1);
     }
     var f2 = document.createElement("span");
     f2.className = "fact";
@@ -1432,6 +1442,7 @@
     meta.appendChild(f2);
     body.appendChild(tt);
     body.appendChild(meta);
+    if(t.st === "open" || (t.st === "wait" && !isDue)) body.appendChild(fuRow(t));
     var strip = stepStrip(t);
     if(strip) body.appendChild(strip);
 
@@ -1666,7 +1677,7 @@
         if(!v){ render(); focusCell(null, 0); return; }
         var ret = draft.returnCol || 0;
         var nid = uid();
-        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null, hist: [] });
+        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null, fud:1, hist: [] });
         draft = null;
         save(); render();
         if(move === "down"){ newDraft(ret); return; }
@@ -1705,67 +1716,23 @@
     }
     pick = newPri.get();
     newPri.set(pick);
-    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, hist:[]});
+    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, fud:1, hist:[]});
     save();
     inp.value = "";
     render();
     inp.focus();
   }
 
-  function clampD(v){
-    var n = parseInt(v, 10);
-    if(!isFinite(n) || n < 1) n = 1;
-    if(n > 365) n = 365;
-    return n;
-  }
-  function askDays(){ return clampD($("askDays").value); }
-  function syncAsk(){
-    var d = askDays(), due = addDaysISO(d);
-    $("askDays").value = d;
-    $("askDateText").textContent = "المتابعة: " + weekdayDate(due) + " · " + relDay(d);
-  }
-  function openAsk(id){
+  function completeTask(id){
     var t = find(id);
-    if(!t) return;
-    askId = id;
-    var again = t.st === "wait";
-    $("askQ").textContent = again ? "محتاج تتابعه تاني؟" : "محتاج تتابعه بعد كده؟";
-    $("askTask").textContent = t.t;
-    $("askDays").value = 1;
-    syncAsk();
-    hideToast();
-    $("back").classList.add("on");
-    $("askSheet").classList.add("on");
-    document.body.classList.add("locked");
-  }
-  function closeAsk(){
-    $("back").classList.remove("on");
-    $("askSheet").classList.remove("on");
-    document.body.classList.remove("locked");
-    askId = null;
-  }
-  function askGo(){
-    var t = find(askId);
-    if(!t) return;
-    var d = askDays(), due = addDaysISO(d), again = t.st === "wait";
-    t.st = "wait";
-    t.due = due;
-    t.da = null;
-    save();
-    var lbl = dueLabel(due);
-    closeAsk();
-    render();
-    showToast(again ? ("المتابعة بقت " + lbl) : ("هيظهر في المتابعة " + lbl));
-  }
-  function askClose(){
-    var t = find(askId);
-    if(!t) return;
+    if(!t || t.st === "done") return;
     t.st = "done";
     t.da = Date.now();
     t.due = null;
     save();
-    closeAsk();
     render();
+    var name = t.t.length > 26 ? t.t.slice(0,26) + "…" : t.t;
+    showToast("خلصت: " + name);
   }
   function reopen(id){
     var t = find(id);
@@ -1980,12 +1947,6 @@
   });
   $("hsClose").addEventListener("click", closeHist);
 
-  $("askMinus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() - 1); syncAsk(); });
-  $("askPlus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() + 1); syncAsk(); });
-  $("askDays").addEventListener("input", syncAsk);
-  $("askDays").addEventListener("change", function(){ this.value = clampD(this.value); syncAsk(); });
-  $("askGo").addEventListener("click", askGo);
-  $("askDone").addEventListener("click", askClose);
   $("gear").addEventListener("click", openSettings);
   $("expBtn").addEventListener("click", doExport);
   $("openBtn").addEventListener("click", doOpen);
