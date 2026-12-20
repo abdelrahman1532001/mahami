@@ -146,7 +146,11 @@
   /* ---------- task rows ---------- */
   .task{display:flex; align-items:flex-start; gap:11px; background:var(--card);
     border:1px solid var(--brd); border-radius:18px; padding:12px 13px; margin-bottom:9px;
-    box-shadow:var(--shadow)}
+    box-shadow:var(--shadow);
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    transition:transform .16s ease, box-shadow .16s ease}
+  .task input, .task textarea{-webkit-user-select:text; user-select:text}
+  .task.lp-on{transform:scale(.985); box-shadow:0 0 0 2px var(--accent), var(--shadow)}
   .task.is-due{background:var(--due-bg); border-color:var(--due-brd);
     border-inline-start-width:3px; border-inline-start-color:var(--due-ink);
     padding-inline-start:11px}
@@ -306,6 +310,16 @@
     color:var(--accent); cursor:pointer}
   .hist-add button:active{transform:scale(.97)}
 
+  /* ---------- long press menu ---------- */
+  .sheet.menu{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+  .menu-task{font-size:12.5px; line-height:1.6; color:var(--muted); margin:0 2px 11px;
+    max-height:3.2em; overflow:hidden}
+  .menu-acts{display:flex; gap:8px}
+  .menu-b{flex:1 1 0; font-size:14.5px; font-weight:700; padding:14px 12px; border-radius:14px;
+    border:1px solid var(--brd); background:var(--card); color:var(--ink); cursor:pointer}
+  .menu-b:active{transform:scale(.98)}
+  .menu-b.dng{color:#c8483f; border-color:rgba(200,72,63,.35); background:transparent}
+
   /* ---------- confirm modal ---------- */
   .modal{position:fixed; inset:0; z-index:14; display:grid; place-items:center; padding:24px;
     background:rgba(4,10,12,.5); opacity:0; pointer-events:none; transition:opacity .2s ease;
@@ -459,8 +473,17 @@
   </div>
   <div class="acts-btns">
     <button type="button" class="btn pri" id="edSave">حفظ</button>
-    <button type="button" class="btn dng" id="edDel">امسح</button>
     <button type="button" class="btn gho wide" id="edCancel">إلغاء</button>
+  </div>
+</div>
+
+<!-- long press menu -->
+<div class="sheet menu" id="menuSheet" role="dialog" aria-modal="true" aria-labelledby="menuTask">
+  <div class="grip"></div>
+  <div class="menu-task" id="menuTask"></div>
+  <div class="menu-acts">
+    <button type="button" class="menu-b" id="menuEdit">تعديل</button>
+    <button type="button" class="menu-b dng" id="menuDel">امسح</button>
   </div>
 </div>
 
@@ -531,6 +554,7 @@
   var pick = 1;
   var query = "";
   var editId = null;
+  var menuId = null;
   var editHist = [];
   var askId = null;
   var confirmFn = null;
@@ -1137,9 +1161,59 @@
   }
   function closeTop(){
     if($("confirm").classList.contains("on")) return closeConfirm();
+    if(menuId) return closeMenu();
     if(askId) return closeAsk();
     if($("setSheet").classList.contains("on")) return closeSettings();
     if(editId) return closeSheet();
+  }
+
+  /* ---------- long press menu ---------- */
+  var LP_MS = 520, LP_SLOP = 10;
+  var lpTimer = null, lpX = 0, lpY = 0;
+
+  function lpClear(){
+    if(lpTimer){ clearTimeout(lpTimer); lpTimer = null; }
+  }
+  function openMenu(id){
+    var t = find(id);
+    if(!t) return;
+    menuId = id;
+    $("menuTask").textContent = t.t;
+    hideToast();
+    $("back").classList.add("on");
+    $("menuSheet").classList.add("on");
+    document.body.classList.add("locked");
+  }
+  function closeMenu(){
+    $("menuSheet").classList.remove("on");
+    $("back").classList.remove("on");
+    document.body.classList.remove("locked");
+    menuId = null;
+  }
+  /* الضغط الطويل بس هو اللي بيفتح القائمة؛ الضغطة العادية مالهاش أي أثر */
+  function wireLongPress(el, t){
+    el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+    el.addEventListener("pointerdown", function(e){
+      if(e.pointerType === "mouse" && e.button !== 0) return;
+      if(e.target && e.target.closest && e.target.closest(".chk")) return;
+      if(menuId || editId || askId || $("confirm").classList.contains("on")) return;
+      lpClear();
+      lpX = e.clientX; lpY = e.clientY;
+      lpTimer = setTimeout(function(){
+        lpTimer = null;
+        if(navigator.vibrate){ try{ navigator.vibrate(14); }catch(err){} }
+        el.classList.add("lp-on");
+        setTimeout(function(){ el.classList.remove("lp-on"); }, 320);
+        openMenu(t.id);
+      }, LP_MS);
+    });
+    el.addEventListener("pointermove", function(e){
+      if(!lpTimer) return;
+      if(Math.abs(e.clientX - lpX) > LP_SLOP || Math.abs(e.clientY - lpY) > LP_SLOP) lpClear();
+    });
+    el.addEventListener("pointerup", lpClear);
+    el.addEventListener("pointercancel", lpClear);
+    el.addEventListener("pointerleave", lpClear);
   }
 
   /* ---------- render ---------- */
@@ -1180,7 +1254,6 @@
     body.className = "body";
 
     var tt = cellEl("t", 0, t.t, t.t, t.id);
-    tt.addEventListener("click", function(){ tt.focus(); openSheet(t.id); });
 
     var meta = document.createElement("span");
     meta.className = "meta";
@@ -1206,11 +1279,11 @@
     body.appendChild(meta);
 
     var pr = priChip(t.p, t.id);
-    pr.addEventListener("click", function(){ pr.focus(); openSheet(t.id); });
 
     el.appendChild(chk);
     el.appendChild(body);
     el.appendChild(pr);
+    wireLongPress(el, t);
     return el;
   }
 
@@ -1728,11 +1801,16 @@
   });
   $("edCancel").addEventListener("click", closeSheet);
   $("edSave").addEventListener("click", saveEdit);
-  $("edDel").addEventListener("click", function(){
-    var id = editId, t = find(id);
+  $("menuEdit").addEventListener("click", function(){
+    var id = menuId;
+    closeMenu();
+    if(id) openSheet(id);
+  });
+  $("menuDel").addEventListener("click", function(){
+    var id = menuId, t = find(id);
+    closeMenu();
     if(!t) return;
     var name = t.t.length > 40 ? t.t.slice(0, 40) + "…" : t.t;
-    closeSheet();
     confirmBox("امسح التاسك؟", "«" + name + "» هيتم مسحه نهائي.", "امسح", function(){ delTask(id); });
   });
   $("edText").addEventListener("keydown", function(e){
@@ -1809,3 +1887,4 @@ if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
 </script>
 </body>
 </html>
+
