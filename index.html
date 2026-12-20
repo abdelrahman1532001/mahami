@@ -173,13 +173,29 @@
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
   .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
-  .strip{display:flex; align-items:center; gap:8px; flex-basis:100%; margin-top:7px; flex-wrap:nowrap}
-  .strip .fact.last{flex:1 1 auto; min-width:0}
+  /* شيب المتابعة: الأيام بتتزوّد وتتقلّل من على الكارت نفسه */
+  .fu-chip{display:inline-flex; align-items:center; gap:2px; padding:2px; border-radius:999px;
+    border:1px solid var(--brd); background:var(--card); flex:0 0 auto; max-width:100%}
+  .fu-lab{font-size:11px; font-weight:700; line-height:1.5; color:var(--ink2);
+    padding:0 6px; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .fu-b{flex:0 0 auto; width:24px; height:24px; padding:0; border:0; border-radius:999px;
+    background:var(--soft); color:var(--accent); font-size:14px; font-weight:700; line-height:1;
+    cursor:pointer; display:grid; place-items:center; font-variant-numeric:tabular-nums}
+  .fu-b:active{transform:scale(.94)}
+  .fu-b[disabled]{opacity:.32; cursor:default}
+  .strip{display:flex; align-items:center; gap:6px; flex-basis:100%; margin-top:7px;
+    flex-wrap:wrap; row-gap:6px}
+  .strip .fact.last{flex:1 1 100%; min-width:0}
+  .strip-btns{display:flex; align-items:center; gap:6px; flex:0 0 auto}
   .step-add{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700;
     line-height:1.2; padding:4px 9px 4px 8px; border:1px solid var(--brd); border-radius:999px;
     background:var(--soft); color:var(--accent); cursor:pointer}
   .step-add i{font-style:normal; font-size:13px; font-weight:700; line-height:1}
   .step-add:active{transform:scale(.96)}
+  .step-view{flex:0 0 auto; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
+    line-height:1.2; padding:4px 10px; border:1px solid var(--brd); border-radius:999px;
+    background:transparent; color:var(--ink2); cursor:pointer}
+  .step-view:active{transform:scale(.96)}
   .task.is-stepping{flex-wrap:wrap}
   .task.is-stepping .body{flex-basis:0}
   .step-edit{display:flex; align-items:center; gap:6px; flex:1 1 100%; margin-top:10px; flex-wrap:nowrap}
@@ -309,7 +325,6 @@
   .btn:active{transform:scale(.985)}
 
   /* ---------- last step / history ---------- */
-  .hist-h{font-size:11.5px; color:var(--muted); margin:2px 0 8px}
   .hist-list{margin-bottom:10px}
   .hist-row{display:flex; align-items:flex-start; gap:8px; padding:9px 11px; margin-bottom:7px;
     border:1px solid var(--brd); border-radius:12px; background:var(--card)}
@@ -320,14 +335,6 @@
     background:transparent; color:var(--muted); font-size:15px; line-height:1; cursor:pointer}
   .hist-del:active{background:var(--soft)}
   .hist-empty{font-size:12px; color:var(--muted); line-height:1.7; margin-bottom:10px}
-  .hist-add{display:flex; gap:7px; margin-bottom:4px}
-  .hist-add input{flex:1 1 auto; min-width:0; font-size:13.5px; padding:11px 12px;
-    border-radius:12px; border:1px solid var(--brd); background:var(--bg); color:var(--ink)}
-  .hist-add input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
-  .hist-add button{flex:0 0 auto; font-size:12.5px; font-weight:700; padding:10px 14px;
-    border-radius:12px; border:1px solid var(--accent); background:var(--soft);
-    color:var(--accent); cursor:pointer}
-  .hist-add button:active{transform:scale(.97)}
 
   /* ---------- long press menu ---------- */
   .sheet.menu{padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
@@ -483,16 +490,20 @@
   <div class="fld" id="edPriHost">
     <span>الأولوية (الأصغر أهم)</span>
   </div>
-  <label class="fld" id="edDueWrap" hidden><span>تاريخ المتابعة</span><input type="date" id="edDue"></label>
-  <div class="hist-h">سجل المتابعة</div>
-  <div class="hist-list" id="edHist"></div>
-  <div class="hist-add">
-    <input type="text" id="edStep" maxlength="140" autocomplete="off" placeholder="خطوة جديدة… مثلاً: بعت تذكير" aria-label="خطوة جديدة في السجل">
-    <button type="button" id="edStepAdd">سجّل</button>
-  </div>
   <div class="acts-btns">
     <button type="button" class="btn pri" id="edSave">حفظ</button>
     <button type="button" class="btn gho wide" id="edCancel">إلغاء</button>
+  </div>
+</div>
+
+<!-- steps history -->
+<div class="sheet" id="histSheet" role="dialog" aria-modal="true" aria-labelledby="hsTitle">
+  <div class="grip"></div>
+  <div class="sh-h" id="hsTitle">خطوات التاسك</div>
+  <div class="ask-t" id="hsTask"></div>
+  <div class="hist-list" id="hsList"></div>
+  <div class="acts-btns">
+    <button type="button" class="btn gho wide" id="hsClose">تمام</button>
   </div>
 </div>
 
@@ -574,7 +585,7 @@
   var query = "";
   var editId = null;
   var menuId = null;
-  var editHist = [];
+  var histId = null;
   var stepOpenId = null;
   var askId = null;
   var confirmFn = null;
@@ -1182,6 +1193,7 @@
   function closeTop(){
     if($("confirm").classList.contains("on")) return closeConfirm();
     if(menuId) return closeMenu();
+    if(histId) return closeHist();
     if(askId) return closeAsk();
     if($("setSheet").classList.contains("on")) return closeSettings();
     if(editId) return closeSheet();
@@ -1215,7 +1227,7 @@
     el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     el.addEventListener("pointerdown", function(e){
       if(e.pointerType === "mouse" && e.button !== 0) return;
-      if(e.target && e.target.closest && e.target.closest(".chk, .step-add, .step-edit")) return;
+      if(e.target && e.target.closest && e.target.closest(".chk, .step-add, .step-view, .step-edit, .fu-chip")) return;
       if(menuId || editId || askId || $("confirm").classList.contains("on")) return;
       lpClear();
       lpX = e.clientX; lpY = e.clientY;
@@ -1274,7 +1286,22 @@
       stepOpenId = t.id;
       render();
     });
-    strip.appendChild(b);
+    var btns = document.createElement("span");
+    btns.className = "strip-btns";
+    btns.appendChild(b);
+    strip.appendChild(btns);
+    if(t.hist && t.hist.length){
+      var v = document.createElement("button");
+      v.type = "button";
+      v.className = "step-view";
+      v.textContent = "عرض";
+      v.setAttribute("aria-label", "اعرض خطوات التاسك: " + t.t);
+      v.addEventListener("click", function(ev){
+        ev.stopPropagation();
+        openHist(t.id);
+      });
+      btns.appendChild(v);
+    }
     return strip;
   }
   function stepEditor(t){
@@ -1318,6 +1345,51 @@
     return box;
   }
 
+  /* ---------- شيب المتابعة على الكارت ----------
+     نفس فكرة عدّاد المتابعة، بس على الكارت: + و − بيغيّروا الأيام على طول ويحفظوا. */
+  function fuChipLabel(d){
+    if(d === 1) return "متابعة بكرة";
+    if(d === 2) return "متابعة بعد يومين";
+    return "متابعة بعد " + daysWord(d);
+  }
+  function fuChip(t){
+    var d = daysUntil(t.due);
+    var wrap = document.createElement("span");
+    wrap.className = "fu-chip";
+    var minus = document.createElement("button");
+    minus.type = "button";
+    minus.className = "fu-b";
+    minus.textContent = "\u2212";
+    minus.setAttribute("aria-label", "يوم أقل للمتابعة");
+    if(d <= 1){ minus.disabled = true; minus.setAttribute("aria-disabled", "true"); }
+    var lab = document.createElement("span");
+    lab.className = "fu-lab";
+    lab.textContent = fuChipLabel(d);
+    var plus = document.createElement("button");
+    plus.type = "button";
+    plus.className = "fu-b";
+    plus.textContent = "+";
+    plus.setAttribute("aria-label", "يوم أكتر للمتابعة");
+    if(d >= 365){ plus.disabled = true; plus.setAttribute("aria-disabled", "true"); }
+    function bump(n){
+      var cur = daysUntil(t.due);
+      var next = cur + n;
+      if(next < 1) next = 1;
+      if(next > 365) next = 365;
+      if(next === cur) return;
+      t.due = addDaysISO(next);
+      save();
+      render();
+      showToast("المتابعة بقت " + dueLabel(t.due));
+    }
+    minus.addEventListener("click", function(ev){ ev.stopPropagation(); bump(-1); });
+    plus.addEventListener("click", function(ev){ ev.stopPropagation(); bump(1); });
+    wrap.appendChild(minus);
+    wrap.appendChild(lab);
+    wrap.appendChild(plus);
+    return wrap;
+  }
+
   function row(t){
     var isDue = t.st === "wait" && daysUntil(t.due) <= 0;
     var el = document.createElement("div");
@@ -1345,10 +1417,14 @@
     var meta = document.createElement("span");
     meta.className = "meta";
     if(t.st === "wait"){
-      var f1 = document.createElement("span");
-      f1.className = "fact " + (isDue ? "due" : "fu");
-      f1.textContent = followLabel(t.due);
-      meta.appendChild(f1);
+      if(isDue){
+        var f1 = document.createElement("span");
+        f1.className = "fact due";
+        f1.textContent = followLabel(t.due);
+        meta.appendChild(f1);
+      } else {
+        meta.appendChild(fuChip(t));
+      }
     }
     var f2 = document.createElement("span");
     f2.className = "fact";
@@ -1758,20 +1834,38 @@
     confirmFn = null;
   }
 
-  /* ---------- edit sheet ---------- */
-  function paintEditHist(){
-    var box = $("edHist");
+  /* ---------- steps history sheet ---------- */
+  function openHist(id){
+    var t = find(id);
+    if(!t) return;
+    histId = id;
+    $("hsTask").textContent = t.t;
+    paintHist();
+    hideToast();
+    $("back").classList.add("on");
+    $("histSheet").classList.add("on");
+    document.body.classList.add("locked");
+  }
+  function closeHist(){
+    $("back").classList.remove("on");
+    $("histSheet").classList.remove("on");
+    document.body.classList.remove("locked");
+    histId = null;
+  }
+  function paintHist(){
+    var box = $("hsList");
     box.textContent = "";
-    if(!editHist.length){
+    var t = find(histId);
+    var list = t ? normHist(t.hist) : [];
+    if(!list.length){
       var empty = document.createElement("div");
       empty.className = "hist-empty";
-      empty.textContent = "لسه مفيش خطوات متسجلة. سجّل أول خطوة من تحت، وبعدين دوس حفظ.";
+      empty.textContent = "لسه مفيش خطوات متسجلة. ضيف أول خطوة من زرار «خطوة» اللي على الكارت.";
       box.appendChild(empty);
       return;
     }
-    for(var i=editHist.length-1;i>=0;i--){
-      (function(idx){
-        var h = editHist[idx];
+    for(var i=list.length-1;i>=0;i--){
+      (function(h){
         var rowEl = document.createElement("div");
         rowEl.className = "hist-row";
         var main = document.createElement("div");
@@ -1790,40 +1884,32 @@
         del.textContent = "×";
         del.setAttribute("aria-label", "امسح الخطوة: " + h.text);
         del.addEventListener("click", function(){
-          editHist.splice(idx, 1);
-          paintEditHist();
+          if(!find(histId)) return;
+          confirmBox("امسح الخطوة؟", "«" + h.text + "» هتتشال من سجل التاسك.", "امسح", function(){
+            var cur = find(histId);
+            if(!cur) return;
+            var arr = normHist(cur.hist), out = [], k;
+            for(k=0;k<arr.length;k++){ if(arr[k].id !== h.id) out.push(arr[k]); }
+            cur.hist = out;
+            save();
+            paintHist();
+            if($("histSheet").classList.contains("on")) document.body.classList.add("locked");
+          });
         });
         rowEl.appendChild(main);
         rowEl.appendChild(del);
         box.appendChild(rowEl);
-      })(i);
+      })(list[i]);
     }
   }
-  function addEditStep(){
-    var v = cleanText($("edStep").value, 140);
-    if(!v){ $("edStep").focus(); return; }
-    editHist.push({ id: uid(), text: v, at: Date.now() });
-    if(editHist.length > 100) editHist = editHist.slice(-100);
-    $("edStep").value = "";
-    paintEditHist();
-    $("edStep").focus();
-  }
+
+  /* ---------- edit sheet ---------- */
   function openSheet(id){
     var t = find(id);
     if(!t) return;
     editId = id;
-    editHist = normHist(t.hist);
     $("edText").value = t.t;
     edPri.set(t.p);
-    $("edStep").value = "";
-    paintEditHist();
-    if(t.st === "wait"){
-      $("edDueWrap").hidden = false;
-      $("edDue").value = t.due;
-    } else {
-      $("edDueWrap").hidden = true;
-      $("edDue").value = "";
-    }
     hideToast();
     $("back").classList.add("on");
     $("sheet").classList.add("on");
@@ -1835,23 +1921,14 @@
     $("sheet").classList.remove("on");
     document.body.classList.remove("locked");
     editId = null;
-    editHist = [];
   }
   function saveEdit(){
     var t = find(editId);
     if(!t) return closeSheet();
     var v = $("edText").value.replace(/\s+/g, " ").trim();
     if(!v){ $("edText").focus(); return; }
-    /* لو كتب خطوة ولسه ما سجّلهاش، سجّلها مع الحفظ بدل ما تضيع */
-    var pending = cleanText($("edStep").value, 140);
-    if(pending){
-      editHist.push({ id: uid(), text: pending, at: Date.now() });
-      if(editHist.length > 100) editHist = editHist.slice(-100);
-    }
     t.t = v;
     t.p = edPri.get();
-    t.hist = editHist.slice();
-    if(t.st === "wait" && $("edDue").value){ t.due = $("edDue").value; }
     save();
     render();
     closeSheet();
@@ -1901,10 +1978,7 @@
   $("edText").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); saveEdit(); }
   });
-  $("edStepAdd").addEventListener("click", addEditStep);
-  $("edStep").addEventListener("keydown", function(e){
-    if(e.key === "Enter"){ e.preventDefault(); addEditStep(); }
-  });
+  $("hsClose").addEventListener("click", closeHist);
 
   $("askMinus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() - 1); syncAsk(); });
   $("askPlus").addEventListener("click", function(){ $("askDays").value = clampD(askDays() + 1); syncAsk(); });
