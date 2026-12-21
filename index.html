@@ -173,24 +173,15 @@
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
   .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
-  /* شيب المتابعة: الأيام بتتزوّد وتتقلّل من على الكارت نفسه،
-     وكلمة «متابعة» جواه هي اللي بتنقل التاسك للمتابعات */
-  .fu-chip{display:inline-flex; align-items:center; gap:1px; padding:2px; border-radius:999px;
-    border:1px solid var(--brd); background:var(--card); flex:0 0 auto; max-width:100%}
-  .fu-lab{font-size:11px; font-weight:700; line-height:1.5; color:var(--ink2);
-    padding:0 5px; white-space:nowrap; font-variant-numeric:tabular-nums}
-  .fu-move{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:24px;
-    padding:0 6px; border:0; border-radius:999px; background:transparent; cursor:pointer;
-    font-size:11px; font-weight:700; line-height:1.5; color:var(--muted); white-space:nowrap;
-    font-variant-numeric:tabular-nums}
-  .fu-move b{color:var(--accent); font-weight:700; text-decoration:underline;
+  /* زرار المتابعة الواحد على الكارت: بيفتح خانة فيها تاريخ وساعة */
+  .fu-btn{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:28px;
+    padding:0 10px; border:1px solid var(--brd); border-radius:999px; background:var(--card);
+    cursor:pointer; font-size:11px; font-weight:700; line-height:1.2; color:var(--muted);
+    white-space:nowrap; font-variant-numeric:tabular-nums}
+  .fu-btn b{color:var(--accent); font-weight:700; text-decoration:underline;
     text-decoration-thickness:1px; text-underline-offset:3px}
-  .fu-move:active{background:var(--soft)}
-  .fu-b{flex:0 0 auto; width:24px; height:24px; padding:0; border:0; border-radius:999px;
-    background:var(--soft); color:var(--accent); font-size:14px; font-weight:700; line-height:1;
-    cursor:pointer; display:grid; place-items:center; font-variant-numeric:tabular-nums}
-  .fu-b:active{transform:scale(.94)}
-  .fu-b[disabled]{opacity:.32; cursor:default}
+  .fu-btn .fu-w{color:var(--ink2); font-weight:600}
+  .fu-btn:active{background:var(--soft)}
   /* سطر الحركة الواحد تحت الكارت: الشيب + «خطوة» + «عرض» */
   .actions-row{flex:1 1 100%; display:flex; align-items:center; gap:6px; margin-top:9px;
     flex-wrap:wrap; row-gap:6px}
@@ -217,10 +208,10 @@
   .step-ok{border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink)}
   .step-no{border:1px solid var(--brd); background:transparent; color:var(--ink2)}
   .step-edit button:active{transform:scale(.97)}
-  .pri{min-width:24px; text-align:center; font-size:11.5px; font-weight:700; border-radius:8px;
-    padding:3px 7px; white-space:nowrap; color:var(--accent); background:var(--soft);
+  .pri{min-width:20px; text-align:center; font-size:10.5px; font-weight:700; border-radius:7px;
+    padding:2px 6px; white-space:nowrap; color:var(--accent); background:var(--soft);
     font-variant-numeric:tabular-nums}
-  .pri.one{background:var(--accent); color:var(--accent-ink)}
+  .pri.one{background:var(--soft); color:var(--accent); font-weight:700}
   /* عمود اليمين: الأولوية وفوقيها (تحتها) تاريخ الإضافة بخط صغير */
   .side{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:1px}
   .side .pri-cell{margin-top:0}
@@ -270,7 +261,7 @@
   .sh-h{font-size:14.5px; font-weight:700; margin:0 2px 12px}
   .ask-t{font-size:13.5px; font-weight:600; line-height:1.6; color:var(--ink);
     background:var(--soft); border-radius:12px; padding:10px 12px; margin-bottom:14px}
-  .pri-cell{flex:0 0 auto; margin-top:1px; padding:5px 9px; font-size:12px; line-height:1.2}
+  .pri-cell{flex:0 0 auto; margin-top:2px; padding:2px 6px; font-size:10.5px; line-height:1.3}
   .gear{width:34px; height:34px; margin-inline-start:6px; padding:0; border:0; border-radius:10px;
     background:transparent; color:var(--ink2); display:grid; place-items:center; cursor:pointer}
   .gear:active{background:var(--soft)}
@@ -318,6 +309,10 @@
     border:1px solid var(--brd); background:var(--bg); color:var(--ink);
     -webkit-appearance:none; appearance:none}
   .fld > input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
+  .fu-grid{display:grid; grid-template-columns:1.15fr 1fr; gap:10px}
+  .fu-grid .fld{margin-bottom:0}
+  .fu-note{font-size:11.5px; line-height:1.7; color:var(--muted); margin:12px 2px 0; min-height:1.8em}
+  .fu-note b{color:var(--accent); font-weight:700}
   .acts-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   .btn{flex:1 1 auto; font-size:14px; font-weight:700; border-radius:14px; padding:13px 15px;
     border:1px solid transparent; cursor:pointer; min-width:88px}
@@ -507,6 +502,22 @@
   <div class="hist-list" id="hsList"></div>
   <div class="acts-btns">
     <button type="button" class="btn gho wide" id="hsClose">تمام</button>
+  </div>
+</div>
+
+<!-- follow-up date & time -->
+<div class="sheet" id="fuSheet" role="dialog" aria-modal="true" aria-labelledby="fuTitle">
+  <div class="grip"></div>
+  <div class="sh-h" id="fuTitle">متابعة التاسك</div>
+  <div class="ask-t" id="fuTask"></div>
+  <div class="fu-grid">
+    <label class="fld"><span>التاريخ</span><input type="date" id="fuDate"></label>
+    <label class="fld"><span>الساعة</span><input type="time" id="fuTime"></label>
+  </div>
+  <div class="fu-note" id="fuNote"></div>
+  <div class="acts-btns">
+    <button type="button" class="btn pri" id="fuOk">متابعة</button>
+    <button type="button" class="btn gho" id="fuNo">إلغاء</button>
   </div>
 </div>
 
@@ -717,15 +728,50 @@
   /* ---------- dates ---------- */
   function iso(d){ return d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate()); }
   function todayISO(){ return iso(new Date()); }
-  function addDaysISO(n){ var d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() + n); return iso(d); }
+  /* ---------- المتابعة: تاريخ + ساعة ----------
+     الميعاد بيتخزن في نفس حقل due بصيغة "YYYY-MM-DDTHH:MM" بالتوقيت المحلي.
+     الملفات القديمة كان فيها التاريخ بس — بنقراها كأنها الساعة ٩ الصبح. */
+  function dtStamp(d){ return iso(d) + "T" + p2(d.getHours()) + ":" + p2(d.getMinutes()); }
+  function dueAt(v){
+    if(v == null || v === "") return null;
+    var str = String(v);
+    var m = str.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}):(\d{2}))?/);
+    if(m){
+      var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+        m[4] ? Number(m[4]) : 9, m[5] ? Number(m[5]) : 0, 0, 0);
+      return isFinite(d.getTime()) ? d : null;
+    }
+    var n = Number(str);
+    if(isFinite(n) && n > 0){ var d2 = new Date(n); return isFinite(d2.getTime()) ? d2 : null; }
+    var t = Date.parse(str);
+    return isFinite(t) ? new Date(t) : null;
+  }
+  function dueStamp(v){ var d = dueAt(v); return d ? dtStamp(d) : null; }
+  function dueTs(v){ var d = dueAt(v); return d ? d.getTime() : 0; }
+  function isDueNow(v){ var ts = dueTs(v); return !!ts && ts <= Date.now(); }
+  function dueDay(v){ var d = dueAt(v); return d ? iso(d) : ""; }
+  function timeLabel(v){
+    var d = dueAt(v);
+    if(!d) return "";
+    var h = d.getHours(), m = d.getMinutes();
+    var h12 = h % 12; if(h12 === 0) h12 = 12;
+    return h12 + ":" + p2(m) + " " + (h < 12 ? "ص" : "م");
+  }
+  function whenLabel(v){
+    var d = daysUntil(v), t = timeLabel(v);
+    if(d === 0) return "النهاردة " + t;
+    if(d === 1) return "بكرة " + t;
+    if(d > 1 && d < 14) return "بعد " + daysWord(d) + " · " + t;
+    return dateLabel(dueDay(v)) + " · " + t;
+  }
   function isoToNum(s){
     var a = String(s).split("-").map(Number);
     if(a.length !== 3 || !a[0]) return 0;
     return Math.round(Date.UTC(a[0], a[1]-1, a[2]) / 86400000);
   }
-  function daysUntil(due){ return isoToNum(due) - isoToNum(todayISO()); }
+  function daysUntil(due){ var d = dueAt(due); return d ? (isoToNum(iso(d)) - isoToNum(todayISO())) : 0; }
   function dateLabel(s){
-    var a = String(s).split("-").map(Number);
+    var a = String(s).split("T")[0].split("-").map(Number);
     if(a.length !== 3 || !a[0]) return "";
     var txt = a[2] + " " + MONTHS[a[1]-1];
     if(a[0] !== new Date().getFullYear()) txt += " " + a[0];
@@ -734,7 +780,7 @@
   function followLabel(due){
     var d = daysUntil(due);
     if(d < 0) return "المتابعة متأخرة " + daysWord(Math.abs(d));
-    if(d === 0) return "المتابعة النهاردة";
+    if(d === 0) return "المتابعة النهاردة " + timeLabel(due);
     if(d < 14) return "المتابعة " + relDay(d);
     return "المتابعة " + dateLabel(due);
   }
@@ -764,7 +810,7 @@
     if(st !== "open" && st !== "wait" && st !== "done"){
       st = t.d ? "done" : (t.fu ? "wait" : "open");
     }
-    var due = t.due || t.fu || null;
+    var due = dueStamp(t.due || t.fu || null);
     if(st === "wait" && !due) st = "open";
     /* الملفات القديمة ممكن يكون فيها status أو person: بنتجاهلهم وما بنغيّرش الملف. */
     return {
@@ -773,7 +819,7 @@
       p: p,
       c: Number(t.c) || Date.now(),
       st: st,
-      due: st === "wait" ? String(due) : null,
+      due: st === "wait" ? due : null,
       da: t.da ? Number(t.da) : null,
       hist: normHist(t.hist),
       fud: clampFu(t.fud)
@@ -1168,6 +1214,7 @@
     if(histId) return closeHist();
     if($("setSheet").classList.contains("on")) return closeSettings();
     if(editId) return closeSheet();
+    if(fuId) return closeFollow();
   }
 
   /* ---------- long press menu ---------- */
@@ -1198,7 +1245,7 @@
     el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     el.addEventListener("pointerdown", function(e){
       if(e.pointerType === "mouse" && e.button !== 0) return;
-      if(e.target && e.target.closest && e.target.closest(".chk, .actions-row, .step-edit, .fu-chip, .fu-move")) return;
+      if(e.target && e.target.closest && e.target.closest(".chk, .actions-row, .step-edit, .fu-btn")) return;
       if(menuId || editId || $("confirm").classList.contains("on")) return;
       lpClear();
       lpX = e.clientX; lpY = e.clientY;
@@ -1277,7 +1324,7 @@
     if(stepOpenId === t.id) return null;
     var rowEl = document.createElement("div");
     rowEl.className = "actions-row";
-    if(t.st === "open" || (t.st === "wait" && daysUntil(t.due) > 0)) rowEl.appendChild(fuChip(t));
+    if(t.st !== "done") rowEl.appendChild(fuChip(t));
     rowEl.appendChild(stepAddBtn(t));
     if(t.hist && t.hist.length) rowEl.appendChild(stepViewBtn(t));
     return rowEl;
@@ -1324,9 +1371,9 @@
   }
 
   /* ---------- المتابعة من على الكارت ----------
-     شيب «متابعة بعد X أيام» على كل تاسك مفتوح، + و − بيغيّروا العدد ويحفظوا،
-     وجنبه زرار «متابعة» بينقل التاسك لقسم المتابعات بالعدد ده.
-     التاسك اللي في المتابعة خلاص: نفس الشيب بيعدّل تاريخ المتابعة نفسه. */
+     زرار واحد «متابعة» بيفتح خانة فيها التاريخ والساعة (النهاردة والوقت الحالي افتراضي)،
+     والتاسك بينقل على الميعاد اللي اتحدد ويظهر في «متابعة مستحقة» زي أي تاسك متابعة.
+     التاسك اللي في المتابعة خلاص: نفس الزرار بيفتح الخانة بتاريخه عشان يتغيّر. */
   function clampFu(v){
     var n = parseInt(v, 10);
     if(!isFinite(n) || n < 1) n = 1;
@@ -1334,82 +1381,71 @@
     return n;
   }
   function isFollowing(t){ return t.st === "wait" && !!t.due; }
-  function fuDays(t){
-    if(isFollowing(t)){
-      var d = daysUntil(t.due);
-      return d < 1 ? 1 : d;
-    }
-    return clampFu(t.fud);
-  }
-  function fuChipLabel(d){
-    if(d === 1) return "متابعة بكرة";
-    if(d === 2) return "متابعة بعد يومين";
-    return "متابعة بعد " + daysWord(d);
-  }
   function fuChip(t){
     var following = isFollowing(t);
-    var d = fuDays(t);
-    var wrap = document.createElement("span");
-    wrap.className = "fu-chip";
-    var minus = document.createElement("button");
-    minus.type = "button";
-    minus.className = "fu-b";
-    minus.textContent = "\u2212";
-    minus.setAttribute("aria-label", "يوم أقل للمتابعة");
-    if(d <= 1){ minus.disabled = true; minus.setAttribute("aria-disabled", "true"); }
-    var lab;
-    if(t.st === "open"){
-      /* كلمة «متابعة» جوه الشيب هي الزرار اللي بينقل التاسك للمتابعات */
-      lab = document.createElement("button");
-      lab.type = "button";
-      lab.className = "fu-move";
-      lab.setAttribute("aria-label", "انقل التاسك للمتابعات " + (d === 1 ? "بكرة" : "بعد " + daysWord(d)) + ": " + t.t);
-      var word = document.createElement("b");
-      word.textContent = "متابعة";
-      var rest = document.createElement("span");
-      rest.textContent = (d === 1) ? "بكرة" : ("بعد " + daysWord(d));
-      lab.appendChild(word);
-      lab.appendChild(rest);
-      lab.addEventListener("click", function(ev){ ev.stopPropagation(); startFollow(t.id); });
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "fu-btn";
+    var word = document.createElement("b");
+    word.textContent = "متابعة";
+    b.appendChild(word);
+    if(following){
+      var when = document.createElement("span");
+      when.className = "fu-w";
+      when.textContent = whenLabel(t.due);
+      b.appendChild(when);
+      b.setAttribute("aria-label", "غيّر ميعاد المتابعة (" + whenLabel(t.due) + "): " + t.t);
     } else {
-      lab = document.createElement("span");
-      lab.className = "fu-lab";
-      lab.textContent = following ? fuChipLabel(d) : ("متابعة بعد " + daysWord(d));
+      b.setAttribute("aria-label", "متابعة التاسك: " + t.t);
     }
-    var plus = document.createElement("button");
-    plus.type = "button";
-    plus.className = "fu-b";
-    plus.textContent = "+";
-    plus.setAttribute("aria-label", "يوم أكتر للمتابعة");
-    if(d >= 365){ plus.disabled = true; plus.setAttribute("aria-disabled", "true"); }
-    function bump(n){
-      var cur = fuDays(t);
-      var next = cur + n;
-      if(next < 1) next = 1;
-      if(next > 365) next = 365;
-      if(next === cur) return;
-      if(following) t.due = addDaysISO(next);
-      else t.fud = next;
-      save();
-      render();
-      showToast(following ? ("المتابعة بقت " + dueLabel(t.due)) : ("المتابعة بعد " + daysWord(next)));
-    }
-    minus.addEventListener("click", function(ev){ ev.stopPropagation(); bump(-1); });
-    plus.addEventListener("click", function(ev){ ev.stopPropagation(); bump(1); });
-    wrap.appendChild(minus);
-    wrap.appendChild(lab);
-    wrap.appendChild(plus);
-    return wrap;
+    b.addEventListener("click", function(ev){ ev.stopPropagation(); openFollow(t.id); });
+    return b;
   }
-  function startFollow(id){
+
+  /* خانة المتابعة: تاريخ + ساعة */
+  var fuId = null;
+  function fuValue(){
+    var d = $("fuDate").value, tm = $("fuTime").value;
+    if(!d) return null;
+    return d + "T" + (tm || "09:00");
+  }
+  function paintFuNote(){
+    var v = fuValue(), n = $("fuNote");
+    if(!v){ n.textContent = "اختار التاريخ والساعة الأول."; return; }
+    n.textContent = "هيظهر في المتابعة " + whenLabel(v);
+  }
+  function openFollow(id){
     var t = find(id);
     if(!t) return;
+    fuId = id;
+    var base = (t.st === "wait" && t.due) ? (dueAt(t.due) || new Date()) : new Date();
+    $("fuTask").textContent = t.t;
+    $("fuDate").value = iso(base);
+    $("fuTime").value = p2(base.getHours()) + ":" + p2(base.getMinutes());
+    paintFuNote();
+    hideToast();
+    $("back").classList.add("on");
+    $("fuSheet").classList.add("on");
+    document.body.classList.add("locked");
+  }
+  function closeFollow(){
+    $("back").classList.remove("on");
+    $("fuSheet").classList.remove("on");
+    document.body.classList.remove("locked");
+    fuId = null;
+  }
+  function saveFollow(){
+    var t = find(fuId);
+    if(!t) return closeFollow();
+    var v = fuValue();
+    if(!v){ showToast("اختار التاريخ الأول"); return; }
     t.st = "wait";
-    t.due = addDaysISO(clampFu(t.fud));
+    t.due = v;
     t.da = null;
     save();
     render();
-    showToast("هيظهر في المتابعة " + dueLabel(t.due));
+    closeFollow();
+    showToast("المتابعة " + whenLabel(v));
   }
 
   /* عمود اليمين: شيب الأولوية، وتحته تاريخ إضافة التاسك بخط صغير */
@@ -1434,7 +1470,7 @@
   }
 
   function row(t){
-    var isDue = t.st === "wait" && daysUntil(t.due) <= 0;
+    var isDue = t.st === "wait" && isDueNow(t.due);
     var el = document.createElement("div");
     el.className = "task"
       + (t.st === "done" ? " is-done" : "")
@@ -1537,16 +1573,16 @@
     for(i=0;i<tasks.length;i++){
       t = tasks[i];
       if(t.st === "done") dcAll++;
-      else if(t.st === "wait" && daysUntil(t.due) <= 0) dueAll++;
+      else if(t.st === "wait" && isDueNow(t.due)) dueAll++;
       if(!matchesQuery(t)) continue;
       matched++;
       if(t.st === "done") done.push(t);
-      else if(t.st === "wait"){ if(daysUntil(t.due) <= 0) due.push(t); else wait.push(t); }
+      else if(t.st === "wait"){ if(isDueNow(t.due)) due.push(t); else wait.push(t); }
       else open.push(t);
     }
-    due.sort(function(a,b){ return (daysUntil(a.due) - daysUntil(b.due)) || (a.p - b.p) || (b.c - a.c); });
+    due.sort(function(a,b){ return (dueTs(a.due) - dueTs(b.due)) || (a.p - b.p) || (b.c - a.c); });
     open.sort(function(a,b){ return (a.p - b.p) || (b.c - a.c); });
-    wait.sort(function(a,b){ return (daysUntil(a.due) - daysUntil(b.due)) || (a.p - b.p); });
+    wait.sort(function(a,b){ return (dueTs(a.due) - dueTs(b.due)) || (a.p - b.p); });
     done.sort(function(a,b){ return (b.da || 0) - (a.da || 0); });
 
     /* عدّاد اليوم دايمًا على كل التاسكات، مش على نتائج البحث بس */
@@ -1956,6 +1992,12 @@
   });
   $("edCancel").addEventListener("click", closeSheet);
   $("edSave").addEventListener("click", saveEdit);
+  $("fuOk").addEventListener("click", saveFollow);
+  $("fuNo").addEventListener("click", closeFollow);
+  $("fuDate").addEventListener("input", paintFuNote);
+  $("fuDate").addEventListener("change", paintFuNote);
+  $("fuTime").addEventListener("input", paintFuNote);
+  $("fuTime").addEventListener("change", paintFuNote);
   $("menuEdit").addEventListener("click", function(){
     var id = menuId;
     closeMenu();
