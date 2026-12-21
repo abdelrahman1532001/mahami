@@ -144,7 +144,7 @@
   .clr:active{transform:scale(.97)}
 
   /* ---------- task rows ---------- */
-  .task{display:flex; align-items:flex-start; gap:11px; background:var(--card);
+  .task{display:flex; flex-wrap:wrap; align-items:flex-start; gap:11px; background:var(--card);
     border:1px solid var(--brd); border-radius:18px; padding:12px 13px; margin-bottom:9px;
     box-shadow:var(--shadow);
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
@@ -165,7 +165,7 @@
   .task.is-done .chk{background:var(--accent); border-color:var(--accent)}
   .task.is-done .chk svg{opacity:1; transform:scale(1)}
   .task.is-due .chk{border-color:var(--due-brd)}
-  .body{flex:1 1 auto; min-width:0}
+  .body{flex:1 1 0; min-width:0}
   .tb{display:block; width:100%; background:none; border:0; padding:0; text-align:start; cursor:pointer}
   .t{display:block; font-size:14.5px; font-weight:600; line-height:1.65; word-break:break-word}
   .meta{display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; row-gap:3px}
@@ -173,33 +173,36 @@
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
   .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
-  /* شيب المتابعة: الأيام بتتزوّد وتتقلّل من على الكارت نفسه */
-  .fu-chip{display:inline-flex; align-items:center; gap:2px; padding:2px; border-radius:999px;
+  /* شيب المتابعة: الأيام بتتزوّد وتتقلّل من على الكارت نفسه،
+     وكلمة «متابعة» جواه هي اللي بتنقل التاسك للمتابعات */
+  .fu-chip{display:inline-flex; align-items:center; gap:1px; padding:2px; border-radius:999px;
     border:1px solid var(--brd); background:var(--card); flex:0 0 auto; max-width:100%}
   .fu-lab{font-size:11px; font-weight:700; line-height:1.5; color:var(--ink2);
-    padding:0 6px; white-space:nowrap; font-variant-numeric:tabular-nums}
+    padding:0 5px; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .fu-move{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:24px;
+    padding:0 6px; border:0; border-radius:999px; background:transparent; cursor:pointer;
+    font-size:11px; font-weight:700; line-height:1.5; color:var(--muted); white-space:nowrap;
+    font-variant-numeric:tabular-nums}
+  .fu-move b{color:var(--accent); font-weight:700; text-decoration:underline;
+    text-decoration-thickness:1px; text-underline-offset:3px}
+  .fu-move:active{background:var(--soft)}
   .fu-b{flex:0 0 auto; width:24px; height:24px; padding:0; border:0; border-radius:999px;
     background:var(--soft); color:var(--accent); font-size:14px; font-weight:700; line-height:1;
     cursor:pointer; display:grid; place-items:center; font-variant-numeric:tabular-nums}
   .fu-b:active{transform:scale(.94)}
   .fu-b[disabled]{opacity:.32; cursor:default}
-  /* سطر المتابعة: الشيب + زرار «متابعة» اللي بينقل التاسك للمتابعات */
-  .fu-row{display:flex; align-items:center; gap:6px; margin-top:7px; flex-wrap:wrap; row-gap:6px}
-  .fu-go{flex:0 0 auto; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
-    line-height:1.2; padding:5px 11px; border:1px solid var(--accent); border-radius:999px;
-    background:var(--accent); color:var(--accent-ink); cursor:pointer}
-  .fu-go:active{transform:scale(.96)}
-  .strip{display:flex; align-items:center; gap:6px; flex-basis:100%; margin-top:7px;
+  /* سطر الحركة الواحد تحت الكارت: الشيب + «خطوة» + «عرض» */
+  .actions-row{flex:1 1 100%; display:flex; align-items:center; gap:6px; margin-top:9px;
     flex-wrap:wrap; row-gap:6px}
+  .strip{display:flex; align-items:center; gap:6px; flex-basis:100%; margin-top:6px}
   .strip .fact.last{flex:1 1 100%; min-width:0}
-  .strip-btns{display:flex; align-items:center; gap:6px; flex:0 0 auto}
   .step-add{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700;
-    line-height:1.2; padding:4px 9px 4px 8px; border:1px solid var(--brd); border-radius:999px;
+    line-height:1.2; padding:4px 8px 4px 7px; border:1px solid var(--brd); border-radius:999px;
     background:var(--soft); color:var(--accent); cursor:pointer}
   .step-add i{font-style:normal; font-size:13px; font-weight:700; line-height:1}
   .step-add:active{transform:scale(.96)}
   .step-view{flex:0 0 auto; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
-    line-height:1.2; padding:4px 10px; border:1px solid var(--brd); border-radius:999px;
+    line-height:1.2; padding:4px 9px; border:1px solid var(--brd); border-radius:999px;
     background:transparent; color:var(--ink2); cursor:pointer}
   .step-view:active{transform:scale(.96)}
   .task.is-stepping{flex-wrap:wrap}
@@ -218,6 +221,10 @@
     padding:3px 7px; white-space:nowrap; color:var(--accent); background:var(--soft);
     font-variant-numeric:tabular-nums}
   .pri.one{background:var(--accent); color:var(--accent-ink)}
+  /* عمود اليمين: الأولوية وفوقيها (تحتها) تاريخ الإضافة بخط صغير */
+  .side{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:1px}
+  .side .pri-cell{margin-top:0}
+  .side-date{font-size:9.5px; font-weight:600; line-height:1.3; color:var(--muted); white-space:nowrap}
   .acts{display:flex; align-items:center; gap:7px; margin-top:9px; flex-wrap:wrap}
   .mini{font-size:11.5px; font-weight:700; border-radius:9px; padding:6px 11px;
     border:1px solid var(--brd); background:transparent; color:var(--ink2); cursor:pointer;
@@ -724,13 +731,6 @@
     if(a[0] !== new Date().getFullYear()) txt += " " + a[0];
     return txt;
   }
-  function createdLabel(ts){
-    var diff = isoToNum(todayISO()) - isoToNum(iso(new Date(ts)));
-    if(diff <= 0) return "اتضاف النهاردة";
-    if(diff === 1) return "اتضاف امبارح";
-    if(diff < 14) return "اتضاف من " + daysWord(diff);
-    return "اتضاف " + dateLabel(iso(new Date(ts)));
-  }
   function followLabel(due){
     var d = daysUntil(due);
     if(d < 0) return "المتابعة متأخرة " + daysWord(Math.abs(d));
@@ -1198,7 +1198,7 @@
     el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
     el.addEventListener("pointerdown", function(e){
       if(e.pointerType === "mouse" && e.button !== 0) return;
-      if(e.target && e.target.closest && e.target.closest(".chk, .step-add, .step-view, .step-edit, .fu-row, .fu-chip, .fu-go")) return;
+      if(e.target && e.target.closest && e.target.closest(".chk, .actions-row, .step-edit, .fu-chip, .fu-move")) return;
       if(menuId || editId || $("confirm").classList.contains("on")) return;
       lpClear();
       lpX = e.clientX; lpY = e.clientY;
@@ -1234,19 +1234,21 @@
     return c;
   }
 
-  /* ---------- خطوة جديدة من الكارت نفسه ----------
-     بتتحفظ في نفس مكان سجل المتابعة (t.hist)، فالكارت وشيت التعديل بيكتبوا في نفس الحاجة. */
-  function stepStrip(t){
-    if(stepOpenId === t.id) return null;
+  /* ---------- الكارت: آخر خطوة في سطر، وبعدها سطر حركة واحد ----------
+     سطر الحركة فيه شيب المتابعة و«＋ خطوة» و«عرض» مع بعض.
+     الخطوات بتتحفظ في نفس مكان سجل المتابعة (t.hist)، فالكارت وشيت التعديل بيكتبوا في نفس الحاجة. */
+  function stepLine(t){
+    var step = lastStep(t);
+    if(!step) return null;
     var strip = document.createElement("div");
     strip.className = "strip";
-    var step = lastStep(t);
-    if(step){
-      var fl = document.createElement("span");
-      fl.className = "fact last";
-      fl.textContent = "آخر خطوة: " + step.text + " · " + relTimeLabel(step.at);
-      strip.appendChild(fl);
-    }
+    var fl = document.createElement("span");
+    fl.className = "fact last";
+    fl.textContent = "آخر خطوة: " + step.text + " · " + relTimeLabel(step.at);
+    strip.appendChild(fl);
+    return strip;
+  }
+  function stepAddBtn(t){
     var b = document.createElement("button");
     b.type = "button";
     b.className = "step-add";
@@ -1257,23 +1259,28 @@
       stepOpenId = t.id;
       render();
     });
-    var btns = document.createElement("span");
-    btns.className = "strip-btns";
-    btns.appendChild(b);
-    strip.appendChild(btns);
-    if(t.hist && t.hist.length){
-      var v = document.createElement("button");
-      v.type = "button";
-      v.className = "step-view";
-      v.textContent = "عرض";
-      v.setAttribute("aria-label", "اعرض خطوات التاسك: " + t.t);
-      v.addEventListener("click", function(ev){
-        ev.stopPropagation();
-        openHist(t.id);
-      });
-      btns.appendChild(v);
-    }
-    return strip;
+    return b;
+  }
+  function stepViewBtn(t){
+    var v = document.createElement("button");
+    v.type = "button";
+    v.className = "step-view";
+    v.textContent = "عرض";
+    v.setAttribute("aria-label", "اعرض خطوات التاسك: " + t.t);
+    v.addEventListener("click", function(ev){
+      ev.stopPropagation();
+      openHist(t.id);
+    });
+    return v;
+  }
+  function actionsRow(t){
+    if(stepOpenId === t.id) return null;
+    var rowEl = document.createElement("div");
+    rowEl.className = "actions-row";
+    if(t.st === "open" || (t.st === "wait" && daysUntil(t.due) > 0)) rowEl.appendChild(fuChip(t));
+    rowEl.appendChild(stepAddBtn(t));
+    if(t.hist && t.hist.length) rowEl.appendChild(stepViewBtn(t));
+    return rowEl;
   }
   function stepEditor(t){
     var box = document.createElement("div");
@@ -1350,9 +1357,25 @@
     minus.textContent = "\u2212";
     minus.setAttribute("aria-label", "يوم أقل للمتابعة");
     if(d <= 1){ minus.disabled = true; minus.setAttribute("aria-disabled", "true"); }
-    var lab = document.createElement("span");
-    lab.className = "fu-lab";
-    lab.textContent = following ? fuChipLabel(d) : ("متابعة بعد " + daysWord(d));
+    var lab;
+    if(t.st === "open"){
+      /* كلمة «متابعة» جوه الشيب هي الزرار اللي بينقل التاسك للمتابعات */
+      lab = document.createElement("button");
+      lab.type = "button";
+      lab.className = "fu-move";
+      lab.setAttribute("aria-label", "انقل التاسك للمتابعات " + (d === 1 ? "بكرة" : "بعد " + daysWord(d)) + ": " + t.t);
+      var word = document.createElement("b");
+      word.textContent = "متابعة";
+      var rest = document.createElement("span");
+      rest.textContent = (d === 1) ? "بكرة" : ("بعد " + daysWord(d));
+      lab.appendChild(word);
+      lab.appendChild(rest);
+      lab.addEventListener("click", function(ev){ ev.stopPropagation(); startFollow(t.id); });
+    } else {
+      lab = document.createElement("span");
+      lab.className = "fu-lab";
+      lab.textContent = following ? fuChipLabel(d) : ("متابعة بعد " + daysWord(d));
+    }
     var plus = document.createElement("button");
     plus.type = "button";
     plus.className = "fu-b";
@@ -1378,21 +1401,6 @@
     wrap.appendChild(plus);
     return wrap;
   }
-  function fuRow(t){
-    var rowEl = document.createElement("div");
-    rowEl.className = "fu-row";
-    rowEl.appendChild(fuChip(t));
-    if(t.st === "open"){
-      var go = document.createElement("button");
-      go.type = "button";
-      go.className = "fu-go";
-      go.textContent = "متابعة";
-      go.setAttribute("aria-label", "انقل التاسك للمتابعات بعد " + fuDays(t) + " يوم: " + t.t);
-      go.addEventListener("click", function(ev){ ev.stopPropagation(); startFollow(t.id); });
-      rowEl.appendChild(go);
-    }
-    return rowEl;
-  }
   function startFollow(id){
     var t = find(id);
     if(!t) return;
@@ -1402,6 +1410,27 @@
     save();
     render();
     showToast("هيظهر في المتابعة " + dueLabel(t.due));
+  }
+
+  /* عمود اليمين: شيب الأولوية، وتحته تاريخ إضافة التاسك بخط صغير */
+  function addedDate(ts){
+    var d = new Date(Number(ts) || 0);
+    if(!isFinite(d.getTime()) || !d.getTime()) return "";
+    return dateLabel(iso(d));
+  }
+  function sideCol(t, pr){
+    var side = document.createElement("div");
+    side.className = "side";
+    side.appendChild(pr);
+    var when = t ? addedDate(t.c) : "";
+    if(when){
+      var dt = document.createElement("span");
+      dt.className = "side-date";
+      dt.textContent = when;
+      dt.title = "اتضاف التاسك " + when;
+      side.appendChild(dt);
+    }
+    return side;
   }
 
   function row(t){
@@ -1436,21 +1465,18 @@
       f1.textContent = followLabel(t.due);
       meta.appendChild(f1);
     }
-    var f2 = document.createElement("span");
-    f2.className = "fact";
-    f2.textContent = createdLabel(t.c);
-    meta.appendChild(f2);
     body.appendChild(tt);
-    body.appendChild(meta);
-    if(t.st === "open" || (t.st === "wait" && !isDue)) body.appendChild(fuRow(t));
-    var strip = stepStrip(t);
-    if(strip) body.appendChild(strip);
+    if(meta.childNodes.length) body.appendChild(meta);
+    var line = stepLine(t);
+    if(line) body.appendChild(line);
 
     var pr = priChip(t.p, t.id);
 
     el.appendChild(chk);
     el.appendChild(body);
-    el.appendChild(pr);
+    el.appendChild(sideCol(t, pr));
+    var acts = actionsRow(t);
+    if(acts) el.appendChild(acts);
     if(stepOpenId === t.id){
       el.classList.add("is-stepping");
       el.appendChild(stepEditor(t));
@@ -1478,7 +1504,7 @@
     var pr = priChip(draft.p, null);
     el.appendChild(ghost);
     el.appendChild(body);
-    el.appendChild(pr);
+    el.appendChild(sideCol(null, pr));
     return el;
   }
 
