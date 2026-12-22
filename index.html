@@ -421,7 +421,8 @@
     .composer .c-row{margin-top:8px}
     .composer .add{padding:10px 20px}
     .fab{display:none !important}
-    .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
+    /* التوست فوق خالص على الموبايل: مش بيغطي الشريط الثابت ولا سطر حالة الملف */
+    .toast{top:calc(10px + env(safe-area-inset-top)); bottom:auto; transform:translateY(-14px)}
   }
   :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
@@ -1428,7 +1429,7 @@
     if(stepOpenId === t.id) return null;
     var rowEl = document.createElement("div");
     rowEl.className = "actions-row";
-    if(t.st !== "done") rowEl.appendChild(fuChip(t));
+    if(t.st !== "done") rowEl.appendChild(fuChip(t, t.st === "wait" && isDueNow(t.due)));
     rowEl.appendChild(stepAddBtn(t));
     if(t.hist && t.hist.length) rowEl.appendChild(stepViewBtn(t));
     return rowEl;
@@ -1485,12 +1486,20 @@
     return n;
   }
   function isFollowing(t){ return t.st === "wait" && !!t.due; }
-  function fuChip(t){
+  function fuChip(t, showsDue){
     var following = isFollowing(t);
     var b = document.createElement("button");
     b.type = "button";
     b.className = "fu-btn";
     var word = document.createElement("b");
+    /* لو الكارت فوقه سطر بيقول الميعاد، الزرار يبقى كلمة فعل قصيرة بدل ما نكرر نفس الكلام */
+    if(showsDue){
+      word.textContent = "غيّر الميعاد";
+      b.appendChild(word);
+      b.setAttribute("aria-label", "غيّر ميعاد المتابعة (" + whenLabel(t.due) + "): " + t.t);
+      b.addEventListener("click", function(ev){ ev.stopPropagation(); openFollow(t.id); });
+      return b;
+    }
     word.textContent = "متابعة";
     b.appendChild(word);
     if(following){
