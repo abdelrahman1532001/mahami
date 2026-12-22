@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f2efe8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d1517" media="(prefers-color-scheme: dark)">
@@ -22,6 +22,8 @@
     --accent:#2f6d5f; --accent2:#245146; --accent-ink:#ffffff; --soft:rgba(47,109,95,.09);
     --shadow:0 1px 2px rgba(20,30,40,.05), 0 10px 28px rgba(20,30,40,.06);
     --due-bg:#fdf5e6; --due-brd:rgba(178,118,24,.32); --due-ink:#9c6414;
+    /* ألوان الأولوية ١–٥: من الأهم للأهدى */
+    --p1:#c8483f; --p2:#cf7a22; --p3:#2f6d5f; --p4:#6d8290; --p5:#9aa6ab;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -31,6 +33,7 @@
       --accent:#6fb9a4; --accent2:#4f9b88; --accent-ink:#08120f; --soft:rgba(111,185,164,.14);
       --shadow:0 1px 0 rgba(255,255,255,.035) inset, 0 14px 34px rgba(0,0,0,.34);
       --due-bg:#1c1710; --due-brd:rgba(226,166,73,.32); --due-ink:#e0a950;
+      --p1:#e8776a; --p2:#e0a950; --p3:#6fb9a4; --p4:#93aab4; --p5:#7f8f95;
     }
   }
   *{box-sizing:border-box}
@@ -107,7 +110,9 @@
     -webkit-appearance:none; appearance:none}
   .pk-in::-webkit-outer-spin-button,.pk-in::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
   .pk-in:focus{outline:none}
-  .c-hint{margin-top:9px; font-size:11px; color:var(--muted)}
+  /* نقطة/شريط لون صغير جنب رقم الأولوية في العدّاد */
+  .pk-dot{flex:0 0 auto; width:3px; height:16px; border-radius:2px; background:var(--accent);
+    margin-inline:3px; transition:background .18s ease}
   .pri-lab{font-size:11.5px; font-weight:700; color:var(--ink2); white-space:nowrap}
   .fld .pri-lab{margin-inline-start:8px}
 
@@ -132,7 +137,7 @@
   .add:active{transform:scale(.97)}
 
   /* ---------- sections ---------- */
-  .sec{display:flex; align-items:center; gap:8px; margin:18px 3px 6px}
+  .sec{display:flex; align-items:center; gap:8px; margin:20px 3px 7px}
   /* رأس القسم كله زرار: دوسة على السطر تفتح وتقفل الكروت اللي تحته */
   .sec-h{flex:1 1 auto; display:flex; align-items:center; gap:8px; min-width:0; min-height:44px;
     margin:0; padding:6px 2px; background:none; border:0; border-radius:12px; cursor:pointer;
@@ -153,15 +158,15 @@
     border-radius:999px; padding:3px 9px; min-width:22px; text-align:center;
     font-variant-numeric:tabular-nums}
   .clr{font-size:11.5px; font-weight:700; color:var(--muted); background:transparent;
-    border:1px solid var(--brd); border-radius:999px; padding:5px 11px; cursor:pointer}
+    border:1px solid var(--brd); border-radius:999px; padding:7px 12px; cursor:pointer}
   .clr:active{transform:scale(.97)}
 
   /* ---------- task rows ---------- */
   .task{display:flex; flex-wrap:wrap; align-items:flex-start; gap:11px; background:var(--card);
-    border:1px solid var(--brd); border-radius:18px; padding:12px 13px; margin-bottom:9px;
+    border:1px solid var(--brd); border-radius:18px; padding:12px 13px; margin-bottom:10px;
     box-shadow:var(--shadow);
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
-    transition:transform .16s ease, box-shadow .16s ease}
+    transition:transform .16s ease, box-shadow .16s ease, background .2s ease}
   .task input, .task textarea{-webkit-user-select:text; user-select:text}
   .task.lp-on{transform:scale(.985); box-shadow:0 0 0 2px var(--accent), var(--shadow)}
   .task.is-due{background:var(--due-bg); border-color:var(--due-brd);
@@ -180,16 +185,16 @@
   .task.is-due .chk{border-color:var(--due-brd)}
   .body{flex:1 1 0; min-width:0}
   .tb{display:block; width:100%; background:none; border:0; padding:0; text-align:start; cursor:pointer}
-  .t{display:block; font-size:14.5px; font-weight:600; line-height:1.65; word-break:break-word}
+  .t{display:block; font-size:15px; font-weight:600; line-height:1.6; word-break:break-word}
   .meta{display:flex; align-items:center; gap:6px; margin-top:6px; flex-wrap:wrap; row-gap:3px}
-  .fact{font-size:11px; line-height:1.5; color:var(--muted); white-space:nowrap}
+  .fact{font-size:11.5px; line-height:1.5; color:var(--muted); white-space:nowrap}
   .fact.fu{color:var(--ink2); font-weight:600}
   .fact.due{color:var(--due-ink); font-weight:700}
   .fact.last{white-space:normal; word-break:break-word; flex-basis:100%}
   /* زرار المتابعة الواحد على الكارت: بيفتح خانة فيها تاريخ وساعة */
-  .fu-btn{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:28px;
-    padding:0 10px; border:1px solid var(--brd); border-radius:999px; background:var(--card);
-    cursor:pointer; font-size:11px; font-weight:700; line-height:1.2; color:var(--muted);
+  .fu-btn{flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:32px;
+    padding:0 12px; border:1px solid var(--brd); border-radius:999px; background:var(--card);
+    cursor:pointer; font-size:11.5px; font-weight:700; line-height:1.2; color:var(--muted);
     white-space:nowrap; font-variant-numeric:tabular-nums}
   .fu-btn b{color:var(--accent); font-weight:700; text-decoration:underline;
     text-decoration-thickness:1px; text-underline-offset:3px}
@@ -200,13 +205,13 @@
     flex-wrap:wrap; row-gap:6px}
   .strip{display:flex; align-items:center; gap:6px; flex-basis:100%; margin-top:6px}
   .strip .fact.last{flex:1 1 100%; min-width:0}
-  .step-add{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700;
-    line-height:1.2; padding:4px 8px 4px 7px; border:1px solid var(--brd); border-radius:999px;
+  .step-add{flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; font-size:11.5px; font-weight:700;
+    line-height:1.2; min-height:32px; padding:0 11px 0 10px; border:1px solid var(--brd); border-radius:999px;
     background:var(--soft); color:var(--accent); cursor:pointer}
   .step-add i{font-style:normal; font-size:13px; font-weight:700; line-height:1}
   .step-add:active{transform:scale(.96)}
-  .step-view{flex:0 0 auto; display:inline-flex; align-items:center; font-size:11px; font-weight:700;
-    line-height:1.2; padding:4px 9px; border:1px solid var(--brd); border-radius:999px;
+  .step-view{flex:0 0 auto; display:inline-flex; align-items:center; font-size:11.5px; font-weight:700;
+    line-height:1.2; min-height:32px; padding:0 12px; border:1px solid var(--brd); border-radius:999px;
     background:transparent; color:var(--ink2); cursor:pointer}
   .step-view:active{transform:scale(.96)}
   .task.is-stepping{flex-wrap:wrap}
@@ -221,10 +226,15 @@
   .step-ok{border:1px solid var(--accent); background:var(--accent); color:var(--accent-ink)}
   .step-no{border:1px solid var(--brd); background:transparent; color:var(--ink2)}
   .step-edit button:active{transform:scale(.97)}
-  .pri{min-width:20px; text-align:center; font-size:10.5px; font-weight:700; border-radius:7px;
-    padding:2px 6px; white-space:nowrap; color:var(--accent); background:var(--soft);
-    font-variant-numeric:tabular-nums}
-  .pri.one{background:var(--soft); color:var(--accent); font-weight:700}
+  .pri{display:inline-flex; align-items:center; justify-content:center; gap:5px;
+    min-width:22px; text-align:center; font-size:10.5px; font-weight:700; border-radius:8px;
+    padding:2px 6px; white-space:nowrap; color:var(--ink2); background:var(--bg);
+    border:1px solid var(--brd); font-variant-numeric:tabular-nums}
+  /* شريط لون صغير جوه الشيب: الأولوية تبان من نظرة من غير ما تقرا الكلام */
+  .pri::before{content:""; flex:0 0 auto; width:3px; height:11px; border-radius:2px;
+    background:var(--pcol, var(--accent))}
+  .pri.p1{--pcol:var(--p1)} .pri.p2{--pcol:var(--p2)} .pri.p3{--pcol:var(--p3)}
+  .pri.p4{--pcol:var(--p4)} .pri.p5{--pcol:var(--p5)}
   /* عمود اليمين: الأولوية وفوقيها (تحتها) تاريخ الإضافة بخط صغير */
   .side{flex:0 0 auto; display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:1px}
   .side .pri-cell{margin-top:0}
@@ -245,7 +255,18 @@
   .empty .h{font-size:14.5px; font-weight:700; color:var(--ink2); margin-bottom:6px}
   .empty .s{font-size:12px; line-height:1.75}
 
-  .foot{margin:28px 6px 0; font-size:11px; line-height:1.85; color:var(--muted); text-align:center}
+  /* ---------- سطر حالة الملف: سطر واحد هادي ---------- */
+  .fstatus{display:flex; align-items:center; gap:7px; margin:26px 2px 0;
+    padding:9px 4px 0; border-top:1px solid var(--brd); font-size:11.5px; color:var(--muted)}
+  .fstatus-dot{flex:0 0 auto; width:6px; height:6px; border-radius:50%; background:var(--accent); opacity:.65}
+  .fstatus-name{flex:0 1 auto; min-width:0; font-weight:700; color:var(--ink2);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .fstatus-saved{flex:0 0 auto; white-space:nowrap; font-variant-numeric:tabular-nums}
+  .fstatus-gear{flex:0 0 auto; margin-inline-start:auto; width:32px; height:32px; padding:0;
+    border:0; border-radius:10px; background:transparent; color:var(--ink2);
+    display:grid; place-items:center; cursor:pointer}
+  .fstatus-gear:active{background:var(--soft)}
+  .fstatus-gear svg{width:17px; height:17px}
 
   /* ---------- fab ---------- */
   .fab{position:fixed; inset-inline-start:18px; bottom:calc(18px + env(safe-area-inset-bottom));
@@ -282,7 +303,7 @@
   body.no-file .today, body.no-file .composer, body.no-file .search, body.no-file .obar,
   body.no-file #dueSec, body.no-file #openSec, body.no-file #waitSec, body.no-file #doneSec,
   body.no-file #dueList, body.no-file #list, body.no-file #waitList, body.no-file #doneList,
-  body.no-file .fab, body.no-file .foot{display:none !important}
+  body.no-file .fab, body.no-file .fstatus{display:none !important}
   .lock{display:none; padding:30px 20px 28px; text-align:center; margin-top:10vh}
   body.no-file .lock{display:block}
   .lock svg{width:56px; height:56px; color:var(--accent); opacity:.6; margin-bottom:14px}
@@ -290,7 +311,7 @@
   .lock-s{font-size:12.5px; line-height:1.9; color:var(--muted); margin:0 auto 20px; max-width:300px}
   .lock-btns{display:flex; gap:8px; justify-content:center}
   .lock-btns .btn{flex:0 1 auto; min-width:124px}
-  .cell{outline:none; cursor:default}
+  .cell{outline:none; cursor:default; scroll-margin-bottom:180px; scroll-margin-top:20px}
   .cell:focus-visible{box-shadow:0 0 0 2px var(--accent); border-radius:8px}
   .cell-in{font:inherit; color:inherit; background:var(--bg); border:1px solid var(--accent);
     border-radius:8px; padding:1px 6px; width:100%; min-width:70px; text-align:start}
@@ -316,6 +337,13 @@
   .fs-note{font-size:11px; line-height:1.75; color:var(--muted); margin:10px 2px 0}
   .fs-note b{color:var(--ink2); font-weight:700}
   .fs-note.warn{color:var(--due-ink)}
+  .legend{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
+  .lg{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
+    color:var(--ink2); background:var(--card); border:1px solid var(--brd); border-radius:999px;
+    padding:5px 9px}
+  .lg i{width:3px; height:12px; border-radius:2px; background:var(--pcol, var(--accent))}
+  .lg.p1{--pcol:var(--p1)} .lg.p2{--pcol:var(--p2)} .lg.p3{--pcol:var(--p3)}
+  .lg.p4{--pcol:var(--p4)} .lg.p5{--pcol:var(--p5)}
   .fld{display:block; margin-bottom:12px}
   .fld > span{display:block; font-size:11.5px; color:var(--muted); margin-bottom:6px}
   .fld > input{width:100%; font-size:15px; padding:12px 13px; border-radius:14px;
@@ -381,6 +409,20 @@
   .toast.on{opacity:1; transform:none; pointer-events:auto}
   .toast span{flex:1 1 auto; min-width:0}
 
+  /* ---------- الموبايل: خانة «تاسك جديد» ثابتة تحت، في متناول الإبهام ---------- */
+  @media (max-width: 600px){
+    .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))}
+    .composer{position:fixed; inset-inline:0; bottom:0; z-index:6; margin:0 auto; max-width:520px;
+      border-radius:18px 18px 0 0; border-inline:0; border-bottom:0; background:var(--bg2);
+      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      box-shadow:0 -10px 26px rgba(20,30,40,.10)}
+    .composer .c-lab{display:none}
+    .composer .c-in{padding:11px 13px}
+    .composer .c-row{margin-top:8px}
+    .composer .add{padding:10px 20px}
+    .fab{display:none !important}
+    .toast{bottom:calc(146px + env(safe-area-inset-bottom))}
+  }
   :focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   @media (prefers-reduced-motion: reduce){ *{transition:none !important; animation:none !important} }
 </style>
@@ -441,7 +483,6 @@
     <div class="c-row" id="newPriHost">
       <button type="button" class="add" id="addBtn">ضيف</button>
     </div>
-    <div class="c-hint">الأولوية من ١ لـ ٥، والأصغر أهم: ١ مهمة جدًا، ٢ مهمة، ٣ عادية، ٤ منخفضة، ٥ منخفضة جدًا.</div>
   </section>
 
   <section class="card search" role="search">
@@ -494,8 +535,16 @@
   </div>
   <div id="doneList"></div>
 
-  <div class="foot">
-    بياناتك في الملف اللي فتحته. مفيش نت ولا حساب ولا مزامنة.
+  <div class="fstatus" id="fStatus" hidden>
+    <span class="fstatus-dot" aria-hidden="true"></span>
+    <span class="fstatus-name" id="fStatusName"></span>
+    <span class="fstatus-saved" id="fStatusSaved"></span>
+    <button type="button" class="fstatus-gear" id="fStatusGear" aria-label="الإعدادات">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3.1"/>
+        <path d="M19.4 14.4a1.6 1.6 0 0 0 .3 1.8l.1.1a1.9 1.9 0 1 1-2.7 2.7l-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5v.2a1.9 1.9 0 1 1-3.8 0v-.1a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1a1.9 1.9 0 1 1-2.7-2.7l.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4a1.9 1.9 0 1 1 0-3.8h.1a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1a1.9 1.9 0 1 1 2.7-2.7l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V4a1.9 1.9 0 1 1 3.8 0v.1a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1a1.9 1.9 0 1 1 2.7 2.7l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a1.9 1.9 0 1 1 0 3.8h-.1a1.6 1.6 0 0 0-1.5 1z"/>
+      </svg>
+    </button>
   </div>
 </div>
 
@@ -560,7 +609,16 @@
 <div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <div class="grip"></div>
   <div class="sh-h" id="setTitle">الإعدادات</div>
-  <div class="set-h" style="margin-top:4px;padding-top:0;border-top:0">الملف</div>
+  <div class="set-h" style="margin-top:0;padding-top:0;border-top:0">الأولوية</div>
+  <div class="legend">
+    <span class="lg p1"><i></i>١ مهمة جدًا</span>
+    <span class="lg p2"><i></i>٢ مهمة</span>
+    <span class="lg p3"><i></i>٣ عادية</span>
+    <span class="lg p4"><i></i>٤ منخفضة</span>
+    <span class="lg p5"><i></i>٥ منخفضة جدًا</span>
+  </div>
+  <div class="fs-note">الأصغر أهم. الشريط اللون جنب الرقم بيوريك الأولوية من نظرة.</div>
+  <div class="set-h">الملف</div>
   <div class="fs-btns">
     <button type="button" class="fs-btn hide" id="openBtn">افتح ملف</button>
     <button type="button" class="fs-btn hide" id="expBtn">تصدير نسخة احتياطية</button>
@@ -648,10 +706,15 @@
     var plus = mkBtn(ids.plus, "+", "أقل أهمية");
     var lab = document.createElement("span");
     lab.className = "pri-lab"; lab.id = ids.label;
-    wrap.appendChild(minus); wrap.appendChild(input); wrap.appendChild(plus);
+    var dot = document.createElement("span");
+    dot.className = "pk-dot"; dot.setAttribute("aria-hidden", "true");
+    wrap.appendChild(minus); wrap.appendChild(dot); wrap.appendChild(input); wrap.appendChild(plus);
 
     function get(){ return clampP(input.value); }
-    function paint(){ lab.textContent = priLabel(get()); }
+    function paint(){
+      lab.textContent = priLabel(get());
+      dot.style.background = "var(--p" + get() + ")";
+    }
     function set(v){ input.value = String(clampP(v)); paint(); }
     function bump(d){ set(get() + d); }
     function tidy(){
@@ -675,7 +738,7 @@
   /* الشيب اللي على الكارت وفي سطر المسودة */
   function priChip(p, id){
     var n = clampP(p);
-    var c = cellEl("pri pri-cell" + (n === 1 ? " one" : ""), 1, n, n + " · " + priLabel(n), id);
+    var c = cellEl("pri pri-cell p" + n, 1, n, n + " · " + priLabel(n), id);
     c.setAttribute("aria-label", "الأولوية " + n + "، " + priLabel(n));
     return c;
   }
@@ -1049,6 +1112,8 @@
     $("fsAllow").classList.toggle("hide", !(FS.state === "error" && FS.reason === "permission"));
     $("fsUnlink").classList.toggle("hide", !FS.handle);
     note.classList.remove("warn");
+    var fst = $("fStatus");
+    if(fst) fst.hidden = true;
     FS.barAction = "open";
     if(!api){
       note.textContent = "المتصفح ده مش بيدعم فتح الملفات، والتطبيق بيشتغل من ملف بس.";
@@ -1094,12 +1159,13 @@
         FS.reason === "permission" ? "اسمح بالكتابة" : "افتح ملف", true);
       return;
     }
-    if(FS.loadedAt){
-      note.textContent = "مربوط: " + FS.name + (FS.last ? " · آخر حفظ " + stamp(FS.last) : "");
-      setBar(true, ["اتحمّل من ", {b:FS.name}, FS.last ? " · آخر حفظ " + stamp(FS.last) : ""], "", false);
-    } else {
-      note.textContent = "مربوط: " + FS.name + (FS.last ? " · آخر كتابة " + stamp(FS.last) : " · لسه مفيش كتابة");
-      setBar(true, ["بياناتك في ", {b:FS.name}, FS.last ? " · آخر كتابة " + stamp(FS.last) : ""], "", false);
+    /* الحالة العادية: سطر واحد هادي تحت (اسم الملف + اتحفظ + الإعدادات)، ومفيش شريط فوق */
+    note.textContent = "مربوط: " + FS.name;
+    setBar(false);
+    if(fst){
+      fst.hidden = false;
+      $("fStatusName").textContent = FS.name;
+      $("fStatusSaved").textContent = FS.last ? "اتحفظ " + stamp(FS.last) : "لسه مفيش حفظ";
     }
   }
   function doExport(){
@@ -2087,6 +2153,7 @@
   $("hsClose").addEventListener("click", closeHist);
 
   $("gear").addEventListener("click", openSettings);
+  $("fStatusGear").addEventListener("click", openSettings);
   $("expBtn").addEventListener("click", doExport);
   $("openBtn").addEventListener("click", doOpen);
   $("lockOpen").addEventListener("click", function(){
