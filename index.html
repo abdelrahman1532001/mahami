@@ -104,14 +104,15 @@
   /* ---------- composer ---------- */
   .composer{margin-top:13px; padding:15px 16px 16px}
   .c-lab{font-size:11.5px; color:var(--muted); letter-spacing:.4px; margin-bottom:8px}
-  .c-in{display:block; width:100%; font-size:15.5px; padding:13px 14px; border-radius:14px;
-    border:1px solid var(--brd); background:var(--bg); color:var(--ink);
+  /* سطر واحد: العدّاد والخانة وزرار الإضافة جنب بعض بدل سطرين */
+  .c-bar{display:flex; align-items:center; gap:8px; margin-top:10px}
+  .c-in{display:block; flex:1 1 auto; min-width:0; height:46px; font-size:15.5px; padding:0 14px;
+    border-radius:14px; border:1px solid var(--brd); background:var(--bg); color:var(--ink);
     -webkit-appearance:none; appearance:none}
   .c-in::placeholder{color:var(--muted)}
   .c-in:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft); background:var(--bg2)}
   .c-in.shake{animation:shake .4s ease}
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
-  .c-row{display:flex; align-items:center; gap:10px; margin-top:11px}
   .pk{display:inline-flex; align-items:center; gap:2px; padding:3px; border-radius:13px;
     border:1px solid var(--brd); background:var(--bg)}
   .pk:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
@@ -131,21 +132,24 @@
   .fld .pri-lab{margin-inline-start:8px}
 
   /* ---------- search ---------- */
-  .search{margin-top:13px; padding:11px 12px; display:flex; align-items:center; gap:8px}
+  .search{margin-top:13px; padding:5px 6px 5px 12px; display:flex; align-items:center; gap:6px}
   .search svg{flex:0 0 auto; width:17px; height:17px; color:var(--muted)}
   .search input{flex:1 1 auto; min-width:0; border:0; background:transparent; color:var(--ink);
-    font-size:14px; padding:4px 0; -webkit-appearance:none; appearance:none}
+    font-size:14px; padding:0; height:44px; -webkit-appearance:none; appearance:none}
+  /* × واحدة بس: بنشيل × المتصفح الأصلية اللي كانت بتطلع جنب العدد */
+  .search input::-webkit-search-cancel-button,
+  .search input::-webkit-search-decoration{-webkit-appearance:none; appearance:none; display:none}
   .search input::placeholder{color:var(--muted)}
   .search input:focus{outline:none}
   .search:focus-within{border-color:var(--accent); box-shadow:0 0 0 3px var(--soft)}
   .search-n{flex:0 0 auto; font-size:11px; font-weight:700; color:var(--accent);
     background:var(--soft); border-radius:999px; padding:3px 9px; white-space:nowrap}
-  .search-x{flex:0 0 auto; width:28px; height:28px; border:0; border-radius:9px;
-    background:var(--soft); color:var(--ink2); font-size:15px; line-height:1; cursor:pointer;
+  .search-x{flex:0 0 auto; width:44px; height:44px; border:0; border-radius:12px;
+    background:var(--soft); color:var(--ink2); font-size:18px; line-height:1; cursor:pointer;
     display:grid; place-items:center}
   .search-x:active{transform:scale(.95)}
   #noResults .empty{margin-top:13px}
-  .add{flex:0 0 auto; margin-inline-start:auto; font-size:14px; font-weight:700; padding:11px 22px;
+  .add{flex:0 0 auto; height:46px; font-size:14px; font-weight:700; padding:0 20px;
     border-radius:13px; border:0; background:var(--accent); color:var(--accent-ink); cursor:pointer;
     box-shadow:0 6px 16px rgba(35,80,70,.20)}
   .add:active{transform:scale(.97)}
@@ -428,15 +432,20 @@
 
   /* ---------- الموبايل: خانة «تاسك جديد» ثابتة تحت، في متناول الإبهام ---------- */
   @media (max-width: 600px){
-    .wrap{padding-bottom:calc(154px + env(safe-area-inset-bottom))}
+    .wrap{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
     .composer{position:fixed; inset-inline:0; bottom:0; z-index:6; margin:0 auto; max-width:520px;
       border-radius:18px 18px 0 0; border-inline:0; border-bottom:0; background:var(--bg2);
-      padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom));
       box-shadow:0 -10px 26px rgba(20,30,40,.10)}
     .composer .c-lab{display:none}
-    .composer .c-in{padding:11px 13px}
-    .composer .c-row{margin-top:8px}
-    .composer .add{padding:10px 20px}
+    .composer .c-bar{margin-top:0}
+    .composer .c-in{height:44px; padding:0 12px; font-size:15px}
+    .composer .add{height:44px; padding:0 14px}
+    /* العدّاد في الشريط الثابت: كل زرار 44×44، ونفس ارتفاع الخانة بالظبط */
+    .composer .pk{height:44px; padding:0; gap:0; border-radius:12px}
+    .composer .stp{width:44px; height:44px; border-radius:11px}
+    .composer .pk-in{width:30px; height:44px; font-size:14.5px}
+    .composer .pri-lab{display:none}
     .fab{display:none !important}
     /* التوست فوق خالص على الموبايل: مش بيغطي الشريط الثابت ولا سطر حالة الملف */
     .toast{top:calc(10px + env(safe-area-inset-top)); bottom:auto; transform:translateY(-14px)}
@@ -499,9 +508,9 @@
 
   <section class="card composer">
     <label class="c-lab" for="newTask">تاسك جديد</label>
-    <input id="newTask" class="c-in" type="text" maxlength="140" autocomplete="off"
-           enterkeyhint="done" placeholder="اكتب التاسك هنا…">
-    <div class="c-row" id="newPriHost">
+    <div class="c-bar" id="newPriHost">
+      <input id="newTask" class="c-in" type="text" maxlength="140" autocomplete="off"
+             enterkeyhint="done" placeholder="اكتب التاسك…">
       <button type="button" class="add" id="addBtn">ضيف</button>
     </div>
   </section>
@@ -511,7 +520,7 @@
     <input id="search" type="search" autocomplete="off" enterkeyhint="search"
            placeholder="دوّر باسم التاسك أو آخر خطوة…" aria-label="بحث في التاسكات">
     <span class="search-n" id="searchCount" hidden></span>
-    <button type="button" class="search-x" id="searchClear" aria-label="امسح البحث" hidden>×</button>
+    <button type="button" class="search-x" id="searchClear" aria-label="امسح البحث واقفل" hidden>×</button>
   </section>
   <div id="noResults"></div>
 
@@ -766,9 +775,9 @@
   var newPri = priCounter({ minus:"priMinus", input:"newPri", plus:"priPlus", label:"newPriLabel" });
   var edPri = priCounter({ minus:"edPriMinus", input:"edPri", plus:"edPriPlus", label:"edPriLabel" });
   function mountPri(){
-    var host = $("newPriHost"), addBtn = $("addBtn");
-    host.insertBefore(newPri.lab, addBtn);
-    host.insertBefore(newPri.el, newPri.lab);
+    var host = $("newPriHost");
+    host.insertBefore(newPri.el, host.firstChild);
+    host.insertBefore(newPri.lab, newPri.el.nextSibling);
     var ed = $("edPriHost");
     ed.appendChild(edPri.el);
     ed.appendChild(edPri.lab);
@@ -1739,8 +1748,9 @@
     /* عدّاد اليوم دايمًا على كل التاسكات، مش على نتائج البحث بس */
     $("bar").hidden = !total;
     $("barFill").style.width = total ? Math.round(dcAll / total * 100) + "%" : "0%";
+    /* «فاضل X» اتشالت: هي نفسها Y ناقص X، فمفيش داعي تتكتب */
     $("cnt").innerHTML = total
-      ? "خلصت <b>" + dcAll + "</b> من <b>" + total + "</b>" + (dueAll ? " · مستحق <b>" + dueAll + "</b>" : (total - dcAll ? " · فاضل <b>" + (total - dcAll) + "</b>" : " · تمام 👌"))
+      ? "خلصت <b>" + dcAll + "</b> من <b>" + total + "</b>" + (dueAll ? " · مستحق <b>" + dueAll + "</b>" : (total === dcAll ? " · تمام 👌" : ""))
       : "لسه مفيش تاسكات النهاردة";
 
     var searching = !!normSearch(query);
@@ -1749,7 +1759,7 @@
       sc.hidden = !searching;
       sc.textContent = searching ? matched + (matched === 1 ? " نتيجة" : " نتائج") : "";
     }
-    if(sx) sx.hidden = !searching;
+    if(sx) sx.hidden = !searchOpen;
 
     function fill(listId, secId, arr, countId){
       var box = $(listId), sec = $(secId);
@@ -2133,6 +2143,7 @@
   var searchOpen = false;
   function paintSearch(){
     $("searchCard").hidden = !searchOpen;
+    $("searchClear").hidden = !searchOpen;
     $("searchBtn").classList.toggle("on", searchOpen);
     $("searchBtn").setAttribute("aria-expanded", searchOpen ? "true" : "false");
   }
@@ -2155,11 +2166,9 @@
     query = this.value;
     render();
   });
+  /* الـ× الوحيدة: بتمسح الكلمة وتقفل البحث */
   $("searchClear").addEventListener("click", function(){
-    query = "";
-    $("search").value = "";
-    render();
-    $("search").focus();
+    closeSearch();
   });
 
   $("dueBtn").addEventListener("click", function(){ toggleSec("due"); });
