@@ -398,8 +398,9 @@
   .fu-rep input:focus-visible ~ .fu-sw{box-shadow:0 0 0 3px var(--soft)}
   /* أيقونة التكرار على الكارت: سهمين بيلفوا حوالين بعض والرقم جواهم، بنفس لون سطر الميتا */
   .rep-ic{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
-    width:20px; height:20px; color:var(--meta)}
-  .rep-ic svg{display:block; width:20px; height:20px; overflow:visible}
+    width:24px; height:22px; color:var(--meta)}
+  /* الأيقونة ٢٤px والرقم جواها، والسطر بيكبر ٣px بس عشان الكارت مايطولش */
+  .rep-ic svg{display:block; width:24px; height:24px; margin:-1px 0; overflow:visible}
   /* علامة «الخطوة خلصت» في شيت الخطوات */
   .hist-chk{flex:0 0 auto; width:32px; height:32px; margin-top:1px; padding:0; border:1px solid var(--brd);
     border-radius:10px; background:transparent; color:transparent; display:grid; place-items:center; cursor:pointer}
@@ -1608,18 +1609,18 @@
     s.title = label;
     s.setAttribute("role", "img");
     s.setAttribute("aria-label", label);
-    /* رقمين (١٠ وأكتر) بياخدوا خط أصغر شوية عشان يفضلوا جوه اللوب */
-    var fs = n > 9 ? 6.9 : 7.8;
-    var dy = n > 9 ? 12.5 : 12.8;
-    s.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
-      + '<g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">'
-      + '<path d="M4.53 7.09A6.2 6.2 0 0 1 15.47 7.09"/>'
-      + '<path d="M4.53 12.91A6.2 6.2 0 0 1 15.47 12.91"/>'
+    /* رقمين (١٠ وأكتر) بياخدوا خط أصغر شوية، واللوب واسع عشان يفضلوا جواه */
+    var fs = n > 9 ? 11 : 11.5;
+    var dy = n > 9 ? 15.9 : 16.08;
+    s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+      + '<g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">'
+      + '<path d="M2.73 8.25A10 10 0 0 1 21.27 8.25"/>'
+      + '<path d="M21.27 15.75A10 10 0 0 1 2.73 15.75"/>'
       + '</g><g fill="currentColor">'
-      + '<path d="M16.6 9.21L13.91 7.13L16.38 5.81Z"/>'
-      + '<path d="M14.35 15.03L14.57 11.64L17.04 12.95Z"/>'
+      + '<path d="M22.51 11.31L19.18 8.01L22.61 6.63Z"/>'
+      + '<path d="M1.49 12.69L4.82 15.98L1.39 17.37Z"/>'
       + '</g>'
-      + '<text x="10" y="' + dy + '" text-anchor="middle" font-size="' + fs
+      + '<text x="12" y="' + dy + '" text-anchor="middle" font-size="' + fs
       + '" font-weight="700" fill="currentColor" style="font-variant-numeric:tabular-nums">' + n + '</text>'
       + '</svg>';
     return s;
