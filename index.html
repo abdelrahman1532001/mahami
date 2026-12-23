@@ -2202,16 +2202,6 @@
   onScroll();
   fsStartup();
 
-  /* hooks for automated checks only */
-  window.__mahami = {tasks:function(){ return tasks; },
-    payload:filePayload, normSearch:normSearch, priLabel:priLabel,
-    fs:function(){ return {state:FS.state, name:FS.name, last:FS.last, loadedAt:FS.loadedAt, reason:FS.reason, supported:fsApi()}; },
-    savedAt:function(){ return lastSaved; },
-    collapsed:function(){ return collapsed; },
-    toggleSec:toggleSec,
-    fsSetHandle:function(h){ FS.handle = h; FS.name = (h && h.name) || "tasks.json"; FS.state = h ? "linked" : "none"; paintFs(); },
-    fsStartup:fsStartup,
-    fsWriteNow:fsWrite};
 })();
 </script>
 <script>
