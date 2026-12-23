@@ -396,10 +396,10 @@
   .fu-rep input:checked ~ .fu-sw{background:var(--accent); border-color:var(--accent)}
   .fu-rep input:checked ~ .fu-sw::after{background:#fff; transform:translateX(-20px)}
   .fu-rep input:focus-visible ~ .fu-sw{box-shadow:0 0 0 3px var(--soft)}
-  /* شيب «كل يومين» على الكارت، في سطر الميتا */
-  .rep-chip{flex:0 0 auto; display:inline-flex; align-items:center; height:19px; padding:0 6px;
-    border:1px solid var(--brd); border-radius:999px; background:var(--soft); color:var(--ink2);
-    font-size:10px; font-weight:700; line-height:1; white-space:nowrap}
+  /* أيقونة التكرار على الكارت: سهمين بيلفوا حوالين بعض والرقم جواهم، بنفس لون سطر الميتا */
+  .rep-ic{flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+    width:20px; height:20px; color:var(--meta)}
+  .rep-ic svg{display:block; width:20px; height:20px; overflow:visible}
   /* علامة «الخطوة خلصت» في شيت الخطوات */
   .hist-chk{flex:0 0 auto; width:32px; height:32px; margin-top:1px; padding:0; border:1px solid var(--brd);
     border-radius:10px; background:transparent; color:transparent; display:grid; place-items:center; cursor:pointer}
@@ -1599,13 +1599,29 @@
     return b;
   }
 
-  /* شيب التكرار على الكارت: «كل يومين» */
-  function repChip(t){
+  /* أيقونة التكرار على الكارت: سهمين بيلفوا حوالين بعض، وعدد الأيام جوه اللوب */
+  function repIcon(t){
     var n = clampFu(t.rep);
     var s = document.createElement("span");
-    s.className = "rep-chip";
-    s.textContent = "كل " + daysWord(n);
-    s.title = "بيتكرر كل " + daysWord(n) + " لما تعلّم على خطوة إنها خلصت";
+    s.className = "rep-ic";
+    var label = "بيتكرر كل " + daysWord(n) + " لما تعلّم على خطوة إنها خلصت";
+    s.title = label;
+    s.setAttribute("role", "img");
+    s.setAttribute("aria-label", label);
+    /* رقمين (١٠ وأكتر) بياخدوا خط أصغر شوية عشان يفضلوا جوه اللوب */
+    var fs = n > 9 ? 6.9 : 7.8;
+    var dy = n > 9 ? 12.5 : 12.8;
+    s.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false">'
+      + '<g fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round">'
+      + '<path d="M4.53 7.09A6.2 6.2 0 0 1 15.47 7.09"/>'
+      + '<path d="M4.53 12.91A6.2 6.2 0 0 1 15.47 12.91"/>'
+      + '</g><g fill="currentColor">'
+      + '<path d="M16.6 9.21L13.91 7.13L16.38 5.81Z"/>'
+      + '<path d="M14.35 15.03L14.57 11.64L17.04 12.95Z"/>'
+      + '</g>'
+      + '<text x="10" y="' + dy + '" text-anchor="middle" font-size="' + fs
+      + '" font-weight="700" fill="currentColor" style="font-variant-numeric:tabular-nums">' + n + '</text>'
+      + '</svg>';
     return s;
   }
 
@@ -1725,7 +1741,7 @@
       f1.textContent = followLabel(t.due);
       meta.appendChild(f1);
     }
-    if(t.rep) meta.appendChild(repChip(t));
+    if(t.rep) meta.appendChild(repIcon(t));
     body.appendChild(tt);
     if(meta.childNodes.length) body.appendChild(meta);
     var line = stepLine(t);
