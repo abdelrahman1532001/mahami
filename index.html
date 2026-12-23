@@ -375,6 +375,40 @@
   .fu-grid .fld{margin-bottom:0}
   .fu-note{font-size:11.5px; line-height:1.7; color:var(--muted); margin:12px 2px 0; min-height:1.8em}
   .fu-note b{color:var(--accent); font-weight:700}
+  /* عدّاد أيام المتابعة: − [الرقم] + ، والرقم نفسه بيتزوّد باللمس */
+  .fu-days{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+  .fu-days-lab,.fu-days-w{font-size:13px; font-weight:700; color:var(--ink2); white-space:nowrap}
+  .fu-days .pk{height:44px; padding:0; gap:0; border-radius:12px}
+  .fu-days .stp{width:44px; height:44px; border-radius:11px}
+  .fu-num{width:44px; height:44px; padding:0; border:0; border-radius:11px; background:transparent;
+    color:var(--ink); font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; cursor:pointer}
+  .fu-num:active{background:var(--soft)}
+  /* سطر التكرار تحت زرار المتابعة */
+  .fu-rep{position:relative; display:flex; align-items:center; gap:10px; margin-top:12px; padding:10px 12px;
+    border:1px solid var(--brd); border-radius:14px; background:var(--card); cursor:pointer}
+  .fu-rep input{position:absolute; opacity:0; width:1px; height:1px; margin:0}
+  .fu-rep-t{flex:1 1 auto; font-size:13px; font-weight:600; color:var(--ink)}
+  .fu-sw{position:relative; flex:0 0 auto; width:44px; height:26px; border-radius:99px;
+    border:1px solid var(--brd); background:var(--bg);
+    transition:background .18s ease, border-color .18s ease}
+  .fu-sw::after{content:""; position:absolute; top:3px; inset-inline-start:3px; width:18px; height:18px;
+    border-radius:99px; background:var(--muted); transition:transform .18s ease, background .18s ease}
+  .fu-rep input:checked ~ .fu-sw{background:var(--accent); border-color:var(--accent)}
+  .fu-rep input:checked ~ .fu-sw::after{background:#fff; transform:translateX(-20px)}
+  .fu-rep input:focus-visible ~ .fu-sw{box-shadow:0 0 0 3px var(--soft)}
+  /* شيب «كل يومين» على الكارت، في سطر الميتا */
+  .rep-chip{flex:0 0 auto; display:inline-flex; align-items:center; height:19px; padding:0 6px;
+    border:1px solid var(--brd); border-radius:999px; background:var(--soft); color:var(--ink2);
+    font-size:10px; font-weight:700; line-height:1; white-space:nowrap}
+  /* علامة «الخطوة خلصت» في شيت الخطوات */
+  .hist-chk{flex:0 0 auto; width:32px; height:32px; margin-top:1px; padding:0; border:1px solid var(--brd);
+    border-radius:10px; background:transparent; color:transparent; display:grid; place-items:center; cursor:pointer}
+  .hist-chk svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.6;
+    stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.7);
+    transition:opacity .16s ease, transform .16s ease}
+  .hist-chk.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+  .hist-chk.on svg{opacity:1; transform:none}
+  .hist-row.is-done .hist-txt{color:var(--muted); text-decoration:line-through; text-decoration-thickness:1.5px}
   .acts-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   .btn{flex:1 1 auto; font-size:14px; font-weight:700; border-radius:14px; padding:13px 15px;
     border:1px solid transparent; cursor:pointer; min-width:88px}
@@ -614,15 +648,26 @@
   <div class="grip"></div>
   <div class="sh-h" id="fuTitle">متابعة التاسك</div>
   <div class="ask-t" id="fuTask"></div>
-  <div class="fu-grid">
-    <label class="fld"><span>التاريخ</span><input type="date" id="fuDate"></label>
-    <label class="fld"><span>الساعة</span><input type="time" id="fuTime"></label>
+  <div class="fu-days">
+    <span class="fu-days-lab">بعد</span>
+    <div class="pk">
+      <button type="button" class="stp" id="fuDaysMinus" aria-label="أيام أقل">−</button>
+      <button type="button" class="fu-num" id="fuDays" aria-label="عدد أيام المتابعة، دوس تزوّده">1</button>
+      <button type="button" class="stp" id="fuDaysPlus" aria-label="أيام أكتر">+</button>
+    </div>
+    <span class="fu-days-w" id="fuDaysWord">يوم</span>
   </div>
+  <label class="fld"><span>الساعة</span><input type="time" id="fuTime"></label>
   <div class="fu-note" id="fuNote"></div>
   <div class="acts-btns">
     <button type="button" class="btn pri" id="fuOk">متابعة</button>
     <button type="button" class="btn gho" id="fuNo">إلغاء</button>
   </div>
+  <label class="fu-rep" for="fuRep">
+    <input type="checkbox" id="fuRep">
+    <span class="fu-rep-t">كرر كل مرة</span>
+    <span class="fu-sw" aria-hidden="true"></span>
+  </label>
 </div>
 
 <!-- long press menu -->
@@ -805,7 +850,9 @@
       if(!h || typeof h.text !== "string" || !h.text.trim()) continue;
       var at = Number(h.at);
       if(!isFinite(at) || at <= 0) at = Date.parse(h.at) || Date.now();
-      out.push({ id: String(h.id || uid()), text: cleanText(h.text, 140), at: at });
+      var dn = Number(h.d);
+      out.push({ id: String(h.id || uid()), text: cleanText(h.text, 140), at: at,
+        d: (isFinite(dn) && dn > 0) ? dn : null });
     }
     out.sort(function(a,b){ return a.at - b.at; });
     return out.slice(-100);
@@ -942,7 +989,8 @@
       due: st === "wait" ? due : null,
       da: t.da ? Number(t.da) : null,
       hist: normHist(t.hist),
-      fud: clampFu(t.fud)
+      fud: clampFu(t.fud),
+      rep: clampRep(t.rep) || null
     };
   }
   function save(){
@@ -1505,13 +1553,20 @@
   }
 
   /* ---------- المتابعة من على الكارت ----------
-     زرار واحد «متابعة» بيفتح خانة فيها التاريخ والساعة (النهاردة والوقت الحالي افتراضي)،
-     والتاسك بينقل على الميعاد اللي اتحدد ويظهر في «متابعة مستحقة» زي أي تاسك متابعة.
-     التاسك اللي في المتابعة خلاص: نفس الزرار بيفتح الخانة بتاريخه عشان يتغيّر. */
+     زرار واحد «متابعة» بيفتح خانة فيها عدد الأيام (من ١ لـ ٣٠) والساعة، وسطر «كرر كل مرة».
+     الميعاد بيتخزن في نفس حقل due كتاريخ كامل، والتاسك بينقل عليه ويظهر في «متابعة مستحقة».
+     التاسك اللي في المتابعة خلاص: نفس الزرار بيفتح الخانة بأيامه وساعته عشان يتغيّروا. */
+  var FU_MIN = 1, FU_MAX = 30;
   function clampFu(v){
     var n = parseInt(v, 10);
-    if(!isFinite(n) || n < 1) n = 1;
-    if(n > 365) n = 365;
+    if(!isFinite(n) || n < FU_MIN) n = FU_MIN;
+    if(n > FU_MAX) n = FU_MAX;
+    return n;
+  }
+  /* التكرار: صفر يعني مقفول */
+  function clampRep(v){
+    var n = parseInt(v, 10);
+    if(!isFinite(n) || n < FU_MIN || n > FU_MAX) return 0;
     return n;
   }
   function isFollowing(t){ return t.st === "wait" && !!t.due; }
@@ -1544,26 +1599,51 @@
     return b;
   }
 
-  /* خانة المتابعة: تاريخ + ساعة */
+  /* شيب التكرار على الكارت: «كل يومين» */
+  function repChip(t){
+    var n = clampFu(t.rep);
+    var s = document.createElement("span");
+    s.className = "rep-chip";
+    s.textContent = "كل " + daysWord(n);
+    s.title = "بيتكرر كل " + daysWord(n) + " لما تعلّم على خطوة إنها خلصت";
+    return s;
+  }
+
+  /* خانة المتابعة: عدد أيام + ساعة، وسطر «كرر كل مرة» تحت الزرار */
   var fuId = null;
-  function fuValue(){
-    var d = $("fuDate").value, tm = $("fuTime").value;
-    if(!d) return null;
-    return d + "T" + (tm || "09:00");
+  var fuDays = 1;
+  function setFuDays(n){
+    fuDays = clampFu(n);
+    $("fuDays").textContent = String(fuDays);
+  }
+  function fuDaysNow(){ return clampFu(fuDays); }
+  function fuTimeValue(){ return $("fuTime").value || "09:00"; }
+  /* الميعاد اللي الخانة بتحفظه: النهاردة + عدد الأيام، بالساعة اللي هو اختارها */
+  function fuWhen(){
+    var d = new Date();
+    d.setDate(d.getDate() + fuDaysNow());
+    return iso(d) + "T" + fuTimeValue();
   }
   function paintFuNote(){
-    var v = fuValue(), n = $("fuNote");
-    if(!v){ n.textContent = "اختار التاريخ والساعة الأول."; return; }
-    n.textContent = "هيظهر في المتابعة " + whenLabel(v);
+    var n = fuDaysNow(), out = "هيظهر في المتابعة " + whenLabel(fuWhen());
+    if($("fuRep").checked) out += " · هيتكرر كل " + daysWord(n);
+    $("fuNote").textContent = out;
   }
   function openFollow(id){
     var t = find(id);
     if(!t) return;
     fuId = id;
-    var base = (t.st === "wait" && t.due) ? (dueAt(t.due) || new Date()) : new Date();
+    var base = (t.st === "wait" && t.due) ? (dueAt(t.due) || null) : null;
+    var n = t.rep ? clampFu(t.rep) : 0;
+    if(!n && base){
+      var rem = isoToNum(iso(base)) - isoToNum(todayISO());
+      if(rem >= FU_MIN && rem <= FU_MAX) n = rem;
+    }
+    setFuDays(n || clampFu(t.fud));
+    if(base) $("fuTime").value = p2(base.getHours()) + ":" + p2(base.getMinutes());
+    else { var now = new Date(); $("fuTime").value = p2(now.getHours()) + ":" + p2(now.getMinutes()); }
+    $("fuRep").checked = !!t.rep;
     $("fuTask").textContent = t.t;
-    $("fuDate").value = iso(base);
-    $("fuTime").value = p2(base.getHours()) + ":" + p2(base.getMinutes());
     paintFuNote();
     hideToast();
     $("back").classList.add("on");
@@ -1579,15 +1659,17 @@
   function saveFollow(){
     var t = find(fuId);
     if(!t) return closeFollow();
-    var v = fuValue();
-    if(!v){ showToast("اختار التاريخ الأول"); return; }
+    var n = fuDaysNow();
+    var v = fuWhen();
     t.st = "wait";
     t.due = v;
     t.da = null;
+    t.fud = n;
+    t.rep = $("fuRep").checked ? n : null;
     save();
     render();
     closeFollow();
-    showToast("المتابعة " + whenLabel(v));
+    showToast("المتابعة " + whenLabel(v) + (t.rep ? " · هيتكرر كل " + daysWord(n) : ""));
   }
 
   /* عمود اليمين: شيب الأولوية، وتحته تاريخ إضافة التاسك بخط صغير */
@@ -1643,6 +1725,7 @@
       f1.textContent = followLabel(t.due);
       meta.appendChild(f1);
     }
+    if(t.rep) meta.appendChild(repChip(t));
     body.appendChild(tt);
     if(meta.childNodes.length) body.appendChild(meta);
     var line = stepLine(t);
@@ -1908,7 +1991,7 @@
         if(!v){ render(); focusCell(null, 0); return; }
         var ret = draft.returnCol || 0;
         var nid = uid();
-        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null, fud:1, hist: [] });
+        tasks.push({ id:nid, t:v, p:draft.p, c:Date.now(), st:"open", due:null, da:null, fud:1, rep:null, hist: [] });
         draft = null;
         save(); render();
         if(move === "down"){ newDraft(ret); return; }
@@ -1947,7 +2030,7 @@
     }
     pick = newPri.get();
     newPri.set(pick);
-    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, fud:1, hist:[]});
+    tasks.push({id:uid(), t:v, p:pick, c:Date.now(), st:"open", due:null, da:null, fud:1, rep:null, hist:[]});
     /* لو قسم التاسكات مقفول، بنفتحه عشان التاسك الجديد يبان */
     if(collapsed.open) collapsed.open = false;
     save();
@@ -1962,6 +2045,7 @@
     t.st = "done";
     t.da = Date.now();
     t.due = null;
+    t.rep = null;
     save();
     render();
     var name = t.t.length > 26 ? t.t.slice(0,26) + "…" : t.t;
@@ -2052,6 +2136,43 @@
     document.body.classList.remove("locked");
     histId = null;
   }
+  /* علامة «الخطوة خلصت»: هي اللي بتحرّك ميعاد التكرار */
+  function tickStepBtn(h){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "hist-chk" + (h.d ? " on" : "");
+    b.setAttribute("aria-label", (h.d ? "ارجّع الخطوة دي لغير مخلصة: " : "علّم الخطوة دي إنها خلصت: ") + h.text);
+    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7"/></svg>';
+    b.addEventListener("click", function(){ tickStep(h.id); });
+    return b;
+  }
+  function tickStep(sid){
+    var t = find(histId);
+    if(!t) return;
+    var arr = normHist(t.hist), h = null, k;
+    for(k=0;k<arr.length;k++){ if(arr[k].id === sid){ h = arr[k]; break; } }
+    if(!h) return;
+    if(h.d){ h.d = null; t.hist = arr; save(); paintHist(); return; }
+    h.d = Date.now();
+    t.hist = arr;
+    var msg = "تمام ✓";
+    var rep = clampRep(t.rep);
+    if(rep && t.st !== "done"){
+      /* الميعاد بيتحسب من دلوقتي كل مرة، فلو علّم على كذا خطوة في نفس اليوم مفيش تراكم */
+      var tm = "09:00", prev = dueAt(t.due);
+      if(prev) tm = p2(prev.getHours()) + ":" + p2(prev.getMinutes());
+      var base = new Date();
+      base.setDate(base.getDate() + rep);
+      t.due = iso(base) + "T" + tm;
+      t.st = "wait";
+      t.da = null;
+      msg = "هيرجعلك " + relDay(rep) + " · " + timeLabel(t.due);
+    }
+    save();
+    paintHist();
+    render();
+    showToast(msg);
+  }
   function paintHist(){
     var box = $("hsList");
     box.textContent = "";
@@ -2096,6 +2217,8 @@
             if($("histSheet").classList.contains("on")) document.body.classList.add("locked");
           });
         });
+        if(h.d) rowEl.classList.add("is-done");
+        rowEl.appendChild(tickStepBtn(h));
         rowEl.appendChild(main);
         rowEl.appendChild(del);
         box.appendChild(rowEl);
@@ -2191,10 +2314,16 @@
   $("edSave").addEventListener("click", saveEdit);
   $("fuOk").addEventListener("click", saveFollow);
   $("fuNo").addEventListener("click", closeFollow);
-  $("fuDate").addEventListener("input", paintFuNote);
-  $("fuDate").addEventListener("change", paintFuNote);
+  $("fuDaysMinus").addEventListener("click", function(){ setFuDays(fuDaysNow() - 1); paintFuNote(); });
+  $("fuDaysPlus").addEventListener("click", function(){ setFuDays(fuDaysNow() + 1); paintFuNote(); });
+  /* دوسة على الرقم نفسه بتزوّده، وبعد ٣٠ بيرجع ١ */
+  $("fuDays").addEventListener("click", function(){
+    setFuDays(fuDaysNow() >= FU_MAX ? FU_MIN : fuDaysNow() + 1);
+    paintFuNote();
+  });
   $("fuTime").addEventListener("input", paintFuNote);
   $("fuTime").addEventListener("change", paintFuNote);
+  $("fuRep").addEventListener("change", paintFuNote);
   $("menuEdit").addEventListener("click", function(){
     var id = menuId;
     closeMenu();
