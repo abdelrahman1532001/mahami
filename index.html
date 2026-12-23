@@ -219,9 +219,12 @@
     white-space:nowrap; font-variant-numeric:tabular-nums}
   .fu-btn b{color:var(--accent); font-weight:700; text-decoration:underline;
     text-decoration-thickness:1px; text-underline-offset:3px}
-  /* زرار المتابعة بقى أيقونة السهمين، بنفس شكل باقي أزرار سطر الحركة */
-  .fu-btn.ic{padding:0 11px; gap:0}
-  .fu-btn .fu-ic{display:block; width:18px; height:18px; color:var(--accent)}
+  /* زرار المتابعة بقى أيقونة السهمين، بنفس شكل باقي أزرار سطر الحركة.
+     الأيقونة ٢٤px والرقم جواها، والزرار ٣٢px زي «عرض» و«＋ خطوة» بالظبط. */
+  .fu-btn.ic{padding:0 10px; gap:0}
+  .fu-btn .fu-ic{display:block; width:24px; height:24px; color:var(--accent)}
+  /* متأخر: نفس السهمين بلون «مستحق» عشان يبان من غير ما تقرا الرقم */
+  .fu-btn.ic.late .fu-ic{color:var(--due-ink)}
   .fu-btn:active{background:var(--soft)}
   /* سطر الحركة الواحد تحت الكارت: الشيب + «خطوة» + «عرض» */
   .actions-row{flex:1 1 100%; display:flex; align-items:center; gap:6px; margin-top:9px;
@@ -385,15 +388,6 @@
   .fu-num{width:44px; height:44px; padding:0; border:0; border-radius:11px; background:transparent;
     color:var(--ink); font-size:16px; font-weight:700; font-variant-numeric:tabular-nums; cursor:pointer}
   .fu-num:active{background:var(--soft)}
-  /* علامة «الخطوة خلصت» في شيت الخطوات */
-  .hist-chk{flex:0 0 auto; width:32px; height:32px; margin-top:1px; padding:0; border:1px solid var(--brd);
-    border-radius:10px; background:transparent; color:transparent; display:grid; place-items:center; cursor:pointer}
-  .hist-chk svg{width:17px; height:17px; fill:none; stroke:currentColor; stroke-width:2.6;
-    stroke-linecap:round; stroke-linejoin:round; opacity:0; transform:scale(.7);
-    transition:opacity .16s ease, transform .16s ease}
-  .hist-chk.on{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
-  .hist-chk.on svg{opacity:1; transform:none}
-  .hist-row.is-done .hist-txt{color:var(--muted); text-decoration:line-through; text-decoration-thickness:1.5px}
   .acts-btns{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px}
   .btn{flex:1 1 auto; font-size:14px; font-weight:700; border-radius:14px; padding:13px 15px;
     border:1px solid transparent; cursor:pointer; min-width:88px}
@@ -830,9 +824,7 @@
       if(!h || typeof h.text !== "string" || !h.text.trim()) continue;
       var at = Number(h.at);
       if(!isFinite(at) || at <= 0) at = Date.parse(h.at) || Date.now();
-      var dn = Number(h.d);
-      out.push({ id: String(h.id || uid()), text: cleanText(h.text, 140), at: at,
-        d: (isFinite(dn) && dn > 0) ? dn : null });
+      out.push({ id: String(h.id || uid()), text: cleanText(h.text, 140), at: at });
     }
     out.sort(function(a,b){ return a.at - b.at; });
     return out.slice(-100);
@@ -927,7 +919,7 @@
   function followLabel(due){
     var d = daysUntil(due);
     if(d < 0) return "المتابعة متأخرة " + daysWord(Math.abs(d));
-    if(d === 0) return "المتابعة النهاردة " + timeLabel(due);
+    if(d === 0) return "المتابعة النهاردة";
     if(d < 14) return "المتابعة " + relDay(d);
     return "المتابعة " + dateLabel(due);
   }
@@ -1543,8 +1535,20 @@
     return n;
   }
   function isFollowing(t){ return t.st === "wait" && !!t.due; }
-  /* أيقونة السهمين: دي هي زرار المتابعة نفسه على الكارت */
-  function fuIconSvg(){
+  /* أيقونة السهمين: دي هي زرار المتابعة نفسه على الكارت.
+     لو التاسك في متابعة، عدد الأيام الباقية بيتكتب جوه اللوب.
+     التاسك اللي مش في متابعة بياخد سهمين فاضيين من غير رقم.
+     المتأخر بياخد الرقم بالسالب وبلون «مستحق»، والنهاردة بياخد ٠. */
+  function fuIconSvg(d){
+    var txt = "";
+    if(d !== null){
+      var str = String(d);
+      /* رقمين أو تلاتة بياخدوا خط أصغر شوية عشان يفضلوا جوه اللوب */
+      var fs = str.length >= 3 ? 9.6 : (str.length === 2 ? 10.6 : 11.5);
+      txt = '<text x="12" y="16.08" text-anchor="middle" direction="ltr"'
+        + ' font-size="' + fs + '" font-weight="700" fill="currentColor"'
+        + ' style="font-variant-numeric:tabular-nums">' + str + '</text>';
+    }
     return '<svg class="fu-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
       + '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">'
       + '<path d="M2.73 8.25A10 10 0 0 1 21.27 8.25"/>'
@@ -1552,16 +1556,23 @@
       + '</g><g fill="currentColor">'
       + '<path d="M22.51 11.31L19.18 8.01L22.61 6.63Z"/>'
       + '<path d="M1.49 12.69L4.82 15.98L1.39 17.37Z"/>'
-      + '</g></svg>';
+      + '</g>' + txt + '</svg>';
+  }
+  /* كلام الزرار لقارئ الشاشة: عدد الأيام بس، من غير ساعة */
+  function fuDaysLabel(d){
+    if(d < 0) return "المتابعة متأخرة " + daysWord(Math.abs(d));
+    if(d === 0) return "المتابعة النهاردة";
+    return "المتابعة " + relDay(d);
   }
   function fuChip(t){
     var b = document.createElement("button");
     b.type = "button";
-    b.className = "fu-btn ic";
-    b.innerHTML = fuIconSvg();
-    b.setAttribute("aria-label", isFollowing(t)
-      ? "متابعة: غيّر ميعاد المتابعة (" + whenLabel(t.due) + ") — " + t.t
-      : "متابعة: " + t.t);
+    var d = isFollowing(t) ? daysUntil(t.due) : null;
+    b.className = "fu-btn ic" + ((d !== null && d < 0) ? " late" : "");
+    b.innerHTML = fuIconSvg(d);
+    b.setAttribute("aria-label", d === null
+      ? "متابعة: " + t.t
+      : "متابعة: غيّر ميعاد المتابعة (" + fuDaysLabel(d) + ") — " + t.t);
     b.addEventListener("click", function(ev){ ev.stopPropagation(); openFollow(t.id); });
     return b;
   }
@@ -2087,30 +2098,6 @@
     document.body.classList.remove("locked");
     histId = null;
   }
-  /* علامة «الخطوة خلصت»: بتعلّم الخطوة خلصت وتشطب عليها، ومش بتغيّر ميعاد المتابعة */
-  function tickStepBtn(h){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.className = "hist-chk" + (h.d ? " on" : "");
-    b.setAttribute("aria-label", (h.d ? "ارجّع الخطوة دي لغير مخلصة: " : "علّم الخطوة دي إنها خلصت: ") + h.text);
-    b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7"/></svg>';
-    b.addEventListener("click", function(){ tickStep(h.id); });
-    return b;
-  }
-  function tickStep(sid){
-    var t = find(histId);
-    if(!t) return;
-    var arr = normHist(t.hist), h = null, k;
-    for(k=0;k<arr.length;k++){ if(arr[k].id === sid){ h = arr[k]; break; } }
-    if(!h) return;
-    if(h.d){ h.d = null; t.hist = arr; save(); paintHist(); return; }
-    h.d = Date.now();
-    t.hist = arr;
-    save();
-    paintHist();
-    render();
-    showToast("تمام ✓");
-  }
   function paintHist(){
     var box = $("hsList");
     box.textContent = "";
@@ -2155,8 +2142,6 @@
             if($("histSheet").classList.contains("on")) document.body.classList.add("locked");
           });
         });
-        if(h.d) rowEl.classList.add("is-done");
-        rowEl.appendChild(tickStepBtn(h));
         rowEl.appendChild(main);
         rowEl.appendChild(del);
         box.appendChild(rowEl);
