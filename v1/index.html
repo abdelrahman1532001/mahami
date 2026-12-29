@@ -644,7 +644,7 @@
   function idbDo(mode, fn){
     return new Promise(function(res, rej){
       var r;
-      try{ r = indexedDB.open("mahami-fs", 1); }catch(e){ rej(e); return; }
+      try{ r = indexedDB.open("mahami-fs-v1", 1); }catch(e){ rej(e); return; }
       r.onupgradeneeded = function(){ try{ r.result.createObjectStore("kv"); }catch(e){} };
       r.onerror = function(){ rej(r.error || new Error("idb")); };
       r.onsuccess = function(){
@@ -681,6 +681,7 @@
     return FS.handle.getFile().then(function(f){ return f.text(); }).then(function(txt){
       var o = JSON.parse(txt);
       if(!o || !Array.isArray(o.tasks)) throw new Error("badfile");
+ if(Number(o.schemaVersion) >= 2 || Number(o.v) > 7) throw new Error("newer");
       return o;
     });
   }
@@ -835,6 +836,12 @@
       return;
     }
     if(FS.state === "unreadable"){
+ if(FS.reason === "newer"){
+        note.classList.add("warn");
+        note.textContent = "الملف ده من نسخة أحدث من مهامي. افتحه من النسخة الجديدة.";
+        setBar(true, ["الملف ده من نسخة أحدث من مهامي. افتحه من النسخة الجديدة."], null, true);
+        return;
+      }
       note.textContent = "مش قادر أقرا " + (FS.lastName || "الملف") + ". افتحه تاني أو اختار ملف تاني.";
       setBar(false);
       $("lockNote").textContent = "مش قادر أقرا " + (FS.lastName || "الملف") + ". افتحه تاني أو ابدأ ملف جديد.";
@@ -887,6 +894,7 @@
         try{ o = JSON.parse(txt); }catch(e){ throw new Error("badjson"); }
         if(!o || !Array.isArray(o.tasks)) throw new Error("badjson");
         if(o.app && o.app !== "mahami") throw new Error("badfile");
+ if(Number(o.schemaVersion) >= 2 || Number(o.v) > 7) throw new Error("newer");
         if(!o.tasks.length) throw new Error("empty");
         return { h:h, o:o };
       });
@@ -912,7 +920,8 @@
     }).catch(function(e){
       if(e && e.name === "AbortError") return;
       var m = e && e.message;
-      showToast(m === "empty" ? "الملف فاضي، ابدأ ملف جديد بدل ما تفتحه"
+      showToast(m === "newer" ? "الملف ده من نسخة أحدث من مهامي. افتحه من النسخة الجديدة."
+        : m === "empty" ? "الملف فاضي، ابدأ ملف جديد بدل ما تفتحه"
         : m === "badfile" ? "ده مش ملف مهامي"
         : "مقدرتش أقرا الملف");
     });
