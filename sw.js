@@ -1,4 +1,4 @@
-const CACHE = "mahami-main-v22";
+const CACHE = "mahami-main-v23";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", function(e){
