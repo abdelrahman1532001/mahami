@@ -1,4 +1,4 @@
-const CACHE = "mahami-main-v23";
+const CACHE = "mahami-main-v24";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-maskable.svg"];
 
 self.addEventListener("install", function(e){
@@ -20,8 +20,10 @@ self.addEventListener("fetch", function(e){
   if (isPage) {
     e.respondWith(
       fetch(e.request).then(function(res){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        }
         return res;
       }).catch(function(){
         return caches.match(e.request, { ignoreSearch: true }).then(function(hit){
@@ -32,12 +34,21 @@ self.addEventListener("fetch", function(e){
     return;
   }
 
+  /* pair.json (الربط بكود) بيتقري من الشبكة على طول: مفيش كاش،
+     عشان 404 قديم ما يعلقش الشاشة وهي بتسأل كل ٣ ثواني */
+  if (e.request.url.indexOf("pair.json") !== -1) {
+    e.respondWith(fetch(e.request).catch(function(){ return new Response("", {status:404}); }));
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function(hit){
       if (hit) return hit;
       return fetch(e.request).then(function(res){
-        var copy = res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        if (res && res.ok) {
+          var copy = res.clone();
+          caches.open(CACHE).then(function(c){ c.put(e.request, copy); });
+        }
         return res;
       }).catch(function(){ return caches.match("./index.html"); });
     })
