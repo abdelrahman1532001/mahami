@@ -379,6 +379,8 @@
   .fs-note b{color:var(--ink2); font-weight:700}
   .fs-note.warn{color:var(--due-ink)}
   .sync-in{font-variant-ligatures:none}
+  .sync-state{font-size:11.5px; font-weight:700; color:var(--ink2); margin:0 2px 12px}
+  .sync-state.warn{color:var(--due-ink)}
   .legend{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
   .lg{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
     color:var(--ink2); background:var(--card); border:1px solid var(--brd); border-radius:999px;
@@ -694,6 +696,7 @@
   </div>
   <div class="fs-note" id="fsNote">مفيش ملف مفتوح. التطبيق بيشتغل من ملف بس.</div>
   <div class="set-h">المزامنة</div>
+  <div class="fs-note sync-state" id="syncState"></div>
   <label class="fld"><span>المستودع الخاص</span>
     <input type="text" id="syncRepo" class="sync-in" autocomplete="off" spellcheck="false"
            placeholder="abdelrahman1532001/mahami-data">
@@ -1560,6 +1563,10 @@
     }
   }
   function loadSync(s){
+    /* لو الملف اللي بيتفتح مفيهوش إعداد مزامنة، الإعداد اللي في الذاكرة بيفضل شغّال
+       (بيتكتب في الملف ده مع أول حفظ) — عشان فتح ملف تاني ما يفصلش الربط. */
+    var prev = (syncConf && syncConf.on) ? { repo:syncConf.repo, path:syncConf.path,
+      branch:syncConf.branch, token:syncConf.token, on:true } : null;
     syncConf = { repo:"", path:"state.json", branch:"main", token:"", on:false };
     if(s && typeof s === "object"){
       syncConf.repo = String(s.repo || "").trim();
@@ -1567,6 +1574,10 @@
       syncConf.branch = String(s.branch || "main").trim() || "main";
       syncConf.token = String(s.token || "").trim();
       syncConf.on = !!(syncConf.repo && syncConf.token && /^[^\/\s]+\/[^\/\s]+$/.test(syncConf.repo));
+    }
+    if(!syncConf.on && prev){
+      syncConf = prev;
+      if(FS.handle) fsWrite();     /* الإعداد بيتكتب في الملف ده على طول */
     }
     syncState = { status: syncConf.on ? "idle" : "off", at:0, why:"" };
     paintSync();
@@ -1592,6 +1603,25 @@
     el.appendChild(document.createTextNode(txt));
     el.title = syncState.status === "error" ? (syncState.why || "خطأ") : txt;
   }
+  /* سطر واحد في الإعدادات بيقول المزامنة شغالة ولا لأ، ولو مش شغالة ناقص إيه */
+  function syncStateText(){
+    if(!hasFile()) return "المزامنة: افتح ملف الأول.";
+    if(!syncConf.repo && !syncConf.token) return "المزامنة متوقفة: محتاجة اسم المستودع والتوكن.";
+    if(syncConf.repo && !/^[^\/\s]+\/[^\/\s]+$/.test(syncConf.repo))
+      return "المزامنة متوقفة: اسم المستودع لازم يكون بالشكل اسمك/mahami-data.";
+    if(!syncConf.token) return "المزامنة متوقفة: ناقص التوكن.";
+    if(syncState.status === "error")
+      return "المزامنة شغالة على " + syncConf.repo + "، بس آخر محاولة فشلت: " + (syncState.why || "خطأ") + ".";
+    if(syncState.status === "busy") return "المزامنة شغالة على " + syncConf.repo + " · بيزامن…";
+    if(syncState.status === "ok") return "المزامنة شغالة على " + syncConf.repo + " · متزامن " + stamp(syncState.at);
+    return "المزامنة شغالة على " + syncConf.repo + " · مستني المزامنة";
+  }
+  function paintSyncState(){
+    var el = $("syncState");
+    if(!el) return;
+    el.textContent = syncStateText();
+    el.classList.toggle("warn", !syncConf.on || syncState.status === "error");
+  }
   function paintSyncSettings(){
     if(!$("syncRepo")) return;
     $("syncRepo").value = syncConf.repo;
@@ -1599,6 +1629,7 @@
     $("syncToken").value = "";
     $("syncToken").placeholder = syncConf.on ? "•••• محفوظ" : "github_pat_...";
     $("syncOff").classList.toggle("hide", !syncConf.on);
+    paintSyncState();
     var n = $("syncNote");
     n.classList.remove("warn");
     if(!syncConf.on){
@@ -1708,6 +1739,7 @@
   function setSync(s, why){
     syncState = { status:s, at: s === "ok" ? Date.now() : syncState.at, why: why || "" };
     paintSync();
+    paintSyncState();
     var n = $("syncNote");
     if(n){ n.textContent = syncNoteText(); n.classList.toggle("warn", syncState.status === "error"); }
   }
@@ -2974,12 +3006,15 @@
   $("addOk").addEventListener("click", confirmAdd);
   $("addNo").addEventListener("click", function(){ closeAddSheet(true); });
   $("syncSave").addEventListener("click", function(){
-    var repo = $("syncRepo").value.trim(), tok = $("syncToken").value.trim() || (syncConf.on ? syncConf.token : "");
-    if(repo && !/^[^\/\s]+\/[^\/\s]+$/.test(repo)){ showToast("اسم المستودع بالشكل: اسمك/mahami-data"); return; }
-    if(repo && !tok){ showToast("ناقص التوكن"); return; }
+    var repo = $("syncRepo").value.trim();
+    var typed = $("syncToken").value.trim();
+    var tok = typed || (syncConf.on ? syncConf.token : "");
     if(!hasFile()){ showToast("افتح ملف الأول عشان الإعداد يتحفظ"); return; }
+    if(!repo){ showToast("اكتب اسم المستودع: اسمك/mahami-data"); paintSyncState(); return; }
+    if(!/^[^\/\s]+\/[^\/\s]+$/.test(repo)){ showToast("اسم المستودع بالشكل: اسمك/mahami-data"); paintSyncState(); return; }
+    if(!tok){ showToast("ناقص التوكن — الصق التوكن في الخانة"); paintSyncState(); return; }
     saveSyncConf(repo, tok);
-    showToast(syncConf.on ? "المزامنة اتفعّلت" : "اتحفظ");
+    showToast("المزامنة اتفعّلت");
   });
   $("pairBtn").addEventListener("click", openPair);
   $("pairClose").addEventListener("click", closePair);
