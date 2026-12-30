@@ -382,6 +382,7 @@
   .sync-state{font-size:11.5px; font-weight:700; color:var(--ink2); margin:0 2px 12px}
   .sync-state.warn{color:var(--due-ink)}
   .build-tag{font-size:10px; opacity:.75; margin-top:14px}
+  .fld > input.warn{border-color:var(--due-ink); box-shadow:0 0 0 3px rgba(178,118,24,.18)}
   .legend{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
   .lg{display:inline-flex; align-items:center; gap:5px; font-size:11.5px; font-weight:700;
     color:var(--ink2); background:var(--card); border:1px solid var(--brd); border-radius:999px;
@@ -700,11 +701,11 @@
   <div class="fs-note sync-state" id="syncState"></div>
   <label class="fld"><span>المستودع الخاص</span>
     <input type="text" id="syncRepo" class="sync-in" autocomplete="off" spellcheck="false"
-           placeholder="abdelrahman1532001/mahami-data">
+           placeholder="اسمك/اسم-الريبو">
   </label>
   <label class="fld"><span>التوكن</span>
     <input type="password" id="syncToken" class="sync-in" autocomplete="new-password" spellcheck="false"
-           placeholder="github_pat_...">
+           placeholder="الصق التوكن هنا">
   </label>
   <div class="fs-btns">
     <button type="button" class="fs-btn" id="syncSave">حفظ</button>
@@ -712,7 +713,7 @@
     <button type="button" class="fs-btn" id="pairBtn">اربط مع GitHub</button>
   </div>
   <div class="fs-note" id="syncNote">المستودع لازم يكون خاص. التوكن بيتحفظ في ملفك المحلي بس، مش في الصفحة ولا في الكود.</div>
-  <div class="fs-note build-tag" id="buildTag">نسخة 30/12 · v8.3</div>
+  <div class="fs-note build-tag" id="buildTag">نسخة 30/12 · v8.4</div>
   <div class="acts-btns">
     <button type="button" class="btn gho wide" id="setClose">تمام</button>
   </div>
@@ -1624,9 +1625,17 @@
     el.textContent = syncStateText();
     el.classList.toggle("warn", !syncConf.on || syncState.status === "error");
   }
+  /* اسم المستودع مش سر، فبنتذكّره عشان الخانة تكون مليانة فعلاً مش placeholder */
+  var SYNC_REPO_KEY = "mahami-sync-repo";
+  function rememberRepo(r){
+    try{ if(r) localStorage.setItem(SYNC_REPO_KEY, r); }catch(e){}
+  }
+  function lastRepo(){
+    try{ return localStorage.getItem(SYNC_REPO_KEY) || ""; }catch(e){ return ""; }
+  }
   function paintSyncSettings(){
     if(!$("syncRepo")) return;
-    $("syncRepo").value = syncConf.repo;
+    $("syncRepo").value = syncConf.repo || lastRepo();
     /* التوكن ما بيرجعش للصفحة: الخانة بتفضل فاضية لما يكون فيه توكن محفوظ */
     $("syncToken").value = "";
     $("syncToken").placeholder = syncConf.on ? "•••• محفوظ" : "github_pat_...";
@@ -1651,6 +1660,7 @@
     syncConf.on = !!(syncConf.repo && syncConf.token && /^[^\/\s]+\/[^\/\s]+$/.test(syncConf.repo));
     syncState = { status: syncConf.on ? "idle" : "off", at:0, why:"" };
     ghRepoOkCache = null;
+    if(syncConf.on) rememberRepo(syncConf.repo);
     lastSaved = Date.now();
     if(FS.handle) fsWrite();
     paintSync();
@@ -3007,20 +3017,29 @@
 
   $("addOk").addEventListener("click", confirmAdd);
   $("addNo").addEventListener("click", function(){ closeAddSheet(true); });
+  /* لما الحفظ يفشل: الخانة الناقصة بتتحدد وتاخد فوكس، عشان السبب ما يبقاش كلام في توست */
+  function syncBad(id, msg){
+    var el = $(id);
+    if(el){
+      el.classList.add("warn");
+      try{ el.focus(); }catch(e){}
+      setTimeout(function(){ el.classList.remove("warn"); }, 3000);
+    }
+    showToast(msg);
+    paintSyncState();
+  }
   $("syncSave").addEventListener("click", function(){
     var repo = $("syncRepo").value.trim();
     /* بنشيل المسافات والحروف المخفية اللي بتلزق مع النسخ، وبنكشف التوكن المقلوب */
     var typed = String($("syncToken").value || "").replace(/[\s\u200b-\u200f\u202a-\u202e\ufeff]/g, "");
     var tok = typed || (syncConf.on ? syncConf.token : "");
-    if(!hasFile()){ showToast("افتح ملف الأول عشان الإعداد يتحفظ"); paintSyncState(); return; }
-    if(!repo){ showToast("اكتب اسم المستودع: اسمك/mahami-data"); paintSyncState(); return; }
-    if(!/^[^\/\s]+\/[^\/\s]+$/.test(repo)){ showToast("اسم المستودع بالشكل: اسمك/mahami-data"); paintSyncState(); return; }
-    if(typed && typed.slice(-11) === "github_pat_"){
-      showToast("التوكن باين مقلوب — امسح الخانة والصقه تاني"); paintSyncState(); return;
-    }
-    if(!tok){ showToast("ناقص التوكن — الصق التوكن في الخانة"); paintSyncState(); return; }
+    if(!hasFile()){ syncBad("syncRepo", "افتح ملف الأول عشان الإعداد يتحفظ"); return; }
+    if(!repo){ syncBad("syncRepo", "اكتب اسم المستودع في الخانة: اسمك/اسم-الريبو"); return; }
+    if(!/^[^\/\s]+\/[^\/\s]+$/.test(repo)){ syncBad("syncRepo", "اسم المستودع بالشكل: اسمك/mahami-data"); return; }
+    if(typed && typed.slice(-11) === "github_pat_"){ syncBad("syncToken", "التوكن باين مقلوب — امسح الخانة والصقه تاني"); return; }
+    if(!tok){ syncBad("syncToken", "ناقص التوكن — الصق التوكن في الخانة"); return; }
     if(!/^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(tok)){
-      showToast("التوكن لازم يبدأ بـgithub_pat_ (fine-grained) أو ghp_ (classic)"); paintSyncState(); return;
+      syncBad("syncToken", "التوكن لازم يبدأ بـgithub_pat_ (fine-grained) أو ghp_ (classic)"); return;
     }
     saveSyncConf(repo, tok);
     showToast("المزامنة اتفعّلت");
